@@ -42,8 +42,10 @@ export type RecapEvidenceSettings = AnalysisScope & {
   contextStrategy: RecapContextStrategy
   contextMessages: number
   contextFormat: RecapContextFormat
+  excludedConversationIds: string[]
   projectNames?: Record<string, string>
 }
+export type RecapConversation = { id: string; title: string; projectId: string; lastMessageDay: string }
 type Scoped = { scope: AnalysisScope }
 export type RequestInput =
   | ({ type: 'import'; source: ImportSource } & Scoped)
@@ -66,6 +68,7 @@ export type RequestInput =
       offset: number
     } & Scoped)
   | { type: 'temporal-content'; cacheKey: string; ids: string[] }
+  | ({ type: 'recap-conversations' } & Scoped)
   | { type: 'recap'; settings: RecapEvidenceSettings }
 export type WorkerRequest = RequestInput & { requestId: number }
 export type Results = {
@@ -77,6 +80,7 @@ export type Results = {
   'conversation-repetitions': { type: 'conversation-repetitions'; analysis: RepeatedPhraseAnalysis }
   'temporal-slice': { type: 'temporal-slice'; page: TemporalPage }
   'temporal-content': { type: 'temporal-content'; contents: MessageContent[] }
+  'recap-conversations': { type: 'recap-conversations'; conversations: RecapConversation[] }
   recap: { type: 'recap'; context: Blob; contextFormat: RecapContextFormat }
 }
 export type Progress = { type: 'progress'; requestId: number; detail: string }

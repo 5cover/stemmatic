@@ -47,6 +47,7 @@ Use TypeScript with strict compiler settings. Follow the existing style in the r
 - When a chart setting changes, update the plotted data and retain the user's zoom unless the underlying date range changes. Check behavior, not only labels, when validating chart controls.
 - Check full-width and narrow layouts for dense tables and prompt builders. Keep the recap prompt visible beside module controls on wide screens, and explain each optional module.
 - Treat period, timezone, and project as one analysis scope. Keep scope separate from chart zoom, preserve it through evidence drill-downs, and make recap overrides explicit. A project filter must not silently shrink the comparison period.
+- Keep dashboard recap exclusions local to the imported export and independent of analysis scope and prompt modules. Apply exclusions before computing recap statistics or collecting earlier context, and retain the evidence period when its first or last conversation is excluded.
 - Distinguish message-date filtering from calendar padding. Inactive days belong in comparable periods, but missing export history must not be presented as proven inactivity.
 - Keep metric meaning, aggregation, units, and precision consistent through shared definitions and value components. Label cumulative first-reply delay separately from typical latency or compute time.
 - Use native controls with visible labels, announced selected states, keyboard alternatives for charts, and predictable focus restoration. Test rendered accessibility as well as source lint rules.

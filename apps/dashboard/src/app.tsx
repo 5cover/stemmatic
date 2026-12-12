@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { readScope, scopeKey, writeScope, type AnalysisScope } from './analysis-scope.js'
 import { WorkerClient } from './worker-client.js'
-import type { Dataset, ImportSource, StatisticsResult } from './worker-protocol.js'
+import type { Dataset, ImportSource, RecapConversation, StatisticsResult } from './worker-protocol.js'
 import { readRoute, routeTitle, type Route } from './routes.js'
 import { Disclosure, FileButton, Status } from './ui.js'
 import { ScopeControls } from './scope-controls.js'
@@ -24,6 +24,7 @@ export function App() {
   const latest = useRef<Loaded>()
   latest.current = loaded
   const [dataset, setDataset] = useState<Dataset>()
+  const [recapExclusions, setRecapExclusions] = useState<RecapConversation[]>([])
   const [client, setClient] = useState<WorkerClient>()
   const clientRef = useRef<WorkerClient>()
   const [importing, setImporting] = useState(false)
@@ -98,6 +99,7 @@ export function App() {
     return () => controller.abort()
   }, [client, dataset, scope])
   const beginImport = (source: ImportSource) => {
+    setRecapExclusions([])
     clientRef.current?.close()
     const next = new WorkerClient(message => {
       setError(message)
@@ -277,7 +279,15 @@ export function App() {
                   filter={route.filter}
                 />
               )}
-              {route.page === 'recap' && <RecapView scope={loaded.scope} client={client} projects={dataset.projects} />}
+              {route.page === 'recap' && (
+                <RecapView
+                  scope={loaded.scope}
+                  client={client}
+                  projects={dataset.projects}
+                  exclusions={recapExclusions}
+                  onExclusionsChange={setRecapExclusions}
+                />
+              )}
               {route.page === 'about' && <About />}
             </div>
             <Disclosure title="Import coverage and diagnostics">

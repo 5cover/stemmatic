@@ -25,6 +25,7 @@ import type {
   StatisticsResult,
   Dataset,
   ImportDiagnostic,
+  RecapConversation,
 } from './worker-protocol.js'
 const worker = globalThis
 const retainedChats: Chat[] = []
@@ -158,21 +159,47 @@ async function handle(request: WorkerRequest): Promise<void> {
       })
       return
     }
+    case 'recap-conversations': {
+      const { conversations } = recapInventory(scopedChats(request.scope), request.scope)
+      conversations.sort((a, b) => b.lastMessageDay.localeCompare(a.lastMessageDay) || a.title.localeCompare(b.title))
+      post({ type: request.type, requestId, conversations })
+      return
+    }
     case 'recap': {
-      const document = buildRecap(scopedChats(request.settings), {
-        ...request.settings,
-        context: { strategy: request.settings.contextStrategy, maxMessages: request.settings.contextMessages },
+      const { excludedConversationIds, contextStrategy, contextMessages, contextFormat, ...options } = request.settings
+      let chats = scopedChats(options)
+      if (excludedConversationIds.length > 0) {
+        const excluded = new Set(excludedConversationIds)
+        const { conversations, firstDay, lastDay } = recapInventory(chats, options)
+        if (conversations.some(chat => excluded.has(chat.id))) {
+          if (conversations.every(chat => excluded.has(chat.id)))
+            throw new Error(
+              'All conversations in the evidence scope are excluded. Include a conversation to generate evidence.'
+            )
+          options.startDate ??= firstDay
+          options.endDate ??= lastDay
+        }
+        chats = chats.filter(chat => !excluded.has(chat.id))
+      }
+      const document = buildRecap(chats, {
+        ...options,
+        context: { strategy: contextStrategy, maxMessages: contextMessages },
       })
-      const content = request.settings.contextFormat === 'yaml'
-        ? serializeRecapYaml(document)
-        : request.settings.contextFormat === 'yaml-anchors'
-          ? serializeRecapYamlWithAnchors(document)
-          : serializeRecapToon(document)
-      const contentType = request.settings.contextFormat === 'toon' ? 'text/plain' : 'text/yaml'
+      document.selection.requestedDateRange = {
+        startDate: request.settings.startDate ?? '',
+        endDate: request.settings.endDate ?? '',
+      }
+      const content =
+        contextFormat === 'yaml'
+          ? serializeRecapYaml(document)
+          : contextFormat === 'yaml-anchors'
+            ? serializeRecapYamlWithAnchors(document)
+            : serializeRecapToon(document)
+      const contentType = contextFormat === 'toon' ? 'text/plain' : 'text/yaml'
       post({
         type: request.type,
         requestId,
-        contextFormat: request.settings.contextFormat,
+        contextFormat,
         context: new Blob([content], { type: contentType }),
       })
       return
@@ -183,6 +210,38 @@ function scopedChats(scope: AnalysisScope): Chat[] {
   return scope.projectId === undefined
     ? retainedChats
     : retainedChats.filter(chat => (chat.projectName ?? '') === scope.projectId)
+}
+function recapInventory(chats: readonly Chat[], scope: AnalysisScope) {
+  const formatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: scope.timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+  const conversations = new Map<string, RecapConversation>()
+  let firstDay: string | undefined
+  let lastDay: string | undefined
+  for (const chat of chats) {
+    const stack = [...chat.messages]
+    let lastMessageDay: string | undefined
+    while (stack.length > 0) {
+      const message = stack.pop()!
+      for (const child of message.children) stack.push(child)
+      if (message.createTime === undefined) continue
+      const parts = Object.fromEntries(formatter.formatToParts(message.createTime).map(part => [part.type, part.value]))
+      const day = `${parts.year!}-${parts.month!}-${parts.day!}`
+      if (firstDay === undefined || day < firstDay) firstDay = day
+      if (lastDay === undefined || day > lastDay) lastDay = day
+      if (scope.startDate !== undefined && day < scope.startDate) continue
+      if (scope.endDate !== undefined && day > scope.endDate) continue
+      if (lastMessageDay === undefined || day > lastMessageDay) lastMessageDay = day
+    }
+    const previous = conversations.get(chat.id)
+    if (lastMessageDay !== undefined && (previous === undefined || previous.lastMessageDay < lastMessageDay)) {
+      conversations.set(chat.id, { id: chat.id, title: chat.title, projectId: chat.projectName ?? '', lastMessageDay })
+    }
+  }
+  return { conversations: [...conversations.values()], firstDay, lastDay }
 }
 function chatsFor(id: string, scope: AnalysisScope): Chat[] {
   return (retainedChatsById.get(id) ?? []).filter(

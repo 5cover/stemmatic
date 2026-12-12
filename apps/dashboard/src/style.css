@@ -746,6 +746,31 @@ figure svg {
 .recap-artifact {
   margin-block: 12px;
 }
+.recap-conversation-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.recap-conversation-row {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+  padding-block: 8px;
+  border-top: 1px solid var(--border);
+}
+label.recap-conversation-row {
+  cursor: pointer;
+}
+.recap-conversation-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.recap-conversation-label small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+}
 .recap-composer {
   display: grid;
   grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.5fr);

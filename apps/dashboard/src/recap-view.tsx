@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks'
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import {
   createRecapPrompt,
   recapPromptModules,
@@ -13,14 +13,20 @@ import { TimeZoneSelect } from './scope-controls.js'
 import { useProjectNames, readProjectNames } from './project-identity.js'
 import { CopyButton, Status } from './ui.js'
 import { formatByteSize } from './format.js'
+import { RecapExclusions } from './recap-exclusions.js'
+import type { RecapConversation } from './worker-protocol.js'
 export function RecapView({
   scope,
   client,
   projects,
+  exclusions,
+  onExclusionsChange,
 }: {
   scope: AnalysisScope
   client: WorkerClient
   projects: readonly string[]
+  exclusions: readonly RecapConversation[]
+  onExclusionsChange: (exclusions: RecapConversation[]) => void
 }) {
   const [override, setOverride] = useState(false)
   const [custom, setCustom] = useState(scope)
@@ -46,17 +52,25 @@ export function RecapView({
   const [error, setError] = useState('')
   const url = useRef<string>()
   const pending = useRef<AbortController>()
-  const evidenceKey = JSON.stringify([scopeKey(evidenceScope), strategy, messages, format, names])
-  useEffect(() => {
-    pending.current?.abort()
+  const excludedConversationIds = exclusions.map(chat => chat.id)
+  const evidenceKey = JSON.stringify([
+    scopeKey(evidenceScope),
+    strategy,
+    messages,
+    format,
+    names,
+    excludedConversationIds,
+  ])
+  useLayoutEffect(() => {
     setGenerating(false)
     setError('')
     setArtifact(undefined)
-    if (url.current) URL.revokeObjectURL(url.current)
-    url.current = undefined
     return () => {
       pending.current?.abort()
-      if (url.current) URL.revokeObjectURL(url.current)
+      if (url.current) {
+        URL.revokeObjectURL(url.current)
+        url.current = undefined
+      }
     }
   }, [evidenceKey])
   const prompt = useMemo(() => createRecapPrompt(format, modules), [format, modules])
@@ -72,7 +86,10 @@ export function RecapView({
       setError('Context messages must be a non-negative integer; session gap must be between 1 and 1440 minutes.')
       return
     }
-    if (url.current) URL.revokeObjectURL(url.current)
+    if (url.current) {
+      URL.revokeObjectURL(url.current)
+      url.current = undefined
+    }
     setArtifact(undefined)
     setGenerating(true)
     setError('')
@@ -88,6 +105,7 @@ export function RecapView({
             contextStrategy: strategy,
             contextMessages: messages,
             contextFormat: format,
+            excludedConversationIds,
             projectNames: readProjectNames(),
           },
         },
@@ -223,6 +241,13 @@ export function RecapView({
           Earlier context supports interpretation but does not contribute to the period's statistics. Dates are
           inclusive. The evidence can contain private conversations; review where you share it.
         </p>
+        <RecapExclusions
+          scope={evidenceScope}
+          client={client}
+          names={names}
+          exclusions={exclusions}
+          onChange={onExclusionsChange}
+        />
         <div class="recap-actions">
           <button class="ui-button primary" type="submit" disabled={generating}>
             {generating ? 'Preparing evidence...' : 'Generate evidence'}
