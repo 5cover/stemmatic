@@ -14,6 +14,7 @@ import { TemporalView } from './temporal-view.js'
 import { RecapView } from './recap-view.js'
 import { SessionEvidence } from './session-evidence.js'
 import { About } from './about.js'
+import { WordFrequencyView } from './word-frequency-view.js'
 import { useProjectNames } from './project-identity.js'
 
 type Loaded = { scope: AnalysisScope; result: StatisticsResult }
@@ -256,6 +257,9 @@ export function App() {
                 </>
               )}
               {route.page === 'conversations' && <ConversationLibrary stats={loaded.result.stats} />}
+              {route.page === 'word-frequency' && (
+                <WordFrequencyView key={scopeKey(loaded.scope)} scope={loaded.scope} client={client} />
+              )}
               {route.page === 'conversation' && (
                 <ConversationView
                   key={`${route.id}:${scopeKey(loaded.scope)}`}
@@ -339,6 +343,7 @@ function Nav({ route, hasData }: { route: Route; hasData: boolean }) {
           ['rhythm', '#/rhythm', 'Time and rhythm'],
           ['projects', '#/projects', 'Projects'],
           ['conversations', '#/conversations', 'Conversations'],
+          ['word-frequency', '#/word-frequency', 'Word frequency'],
           ['recap', '#/recap', 'Recap'],
         ].map(([page, href, label]) => (
           <a key={page} href={href} aria-current={current === page ? 'page' : undefined}>

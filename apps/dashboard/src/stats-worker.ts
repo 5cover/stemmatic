@@ -6,6 +6,7 @@ import {
   collectConversationDetail,
   collectRepeatedPhrases,
   collectTemporalMessageSlice,
+  collectWordFrequencies,
   findConversationTurns,
   getMessageContents,
   isEmptyV1Record,
@@ -14,10 +15,12 @@ import {
   serializeRecapYaml,
   serializeRecapYamlWithAnchors,
   type Chat,
+  type ConversationWordFrequencies,
   type RepeatedPhraseAnalysis,
   type TemporalMessageSlice,
 } from '@stemmatic/core'
-import { period, previousPeriod, type AnalysisScope } from './analysis-scope.js'
+import { period, previousPeriod, scopeKey, type AnalysisScope } from './analysis-scope.js'
+import { readFrequencyPage, exportWordFrequencies } from './word-frequency-analysis.js'
 import type {
   WorkerRequest,
   WorkerResponse,
@@ -32,6 +35,7 @@ const retainedChats: Chat[] = []
 const retainedChatsById = new Map<string, Chat[]>()
 const repeatedPhraseCache = new Map<string, RepeatedPhraseAnalysis>()
 let temporalCache: { key: string; slice: TemporalMessageSlice } | undefined
+let frequencyCache: { key: string; frequencies: ConversationWordFrequencies } | undefined
 const MAX_ARCHIVE_EXTRACTED_BYTES = 1_000_000_000
 const availablePeriods = new Map<string, ReturnType<typeof period>>()
 worker.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
@@ -57,6 +61,7 @@ async function handle(request: WorkerRequest): Promise<void> {
       retainedChatsById.clear()
       repeatedPhraseCache.clear()
       temporalCache = undefined
+      frequencyCache = undefined
       const state: ImportState = { chats: 0, skipped: 0, lastProgressAt: 0, diagnostics: [], record: 0 }
       if (request.source.kind === 'folder') await importFolder(request, request.source.files, state)
       else await importZip(request, request.source.archive, state)
@@ -157,6 +162,17 @@ async function handle(request: WorkerRequest): Promise<void> {
           .filter(message => ids.has(message.id))
           .map(message => ({ id: message.id, body: message.body })),
       })
+      return
+    }
+    case 'word-frequency-page':
+    case 'word-frequency-export': {
+      const key = scopeKey(request.scope)
+      if (frequencyCache?.key !== key)
+        frequencyCache = { key, frequencies: collectWordFrequencies(scopedChats(request.scope), request.scope) }
+      const { frequencies } = frequencyCache
+      if (request.type === 'word-frequency-page')
+        post({ requestId, ...(await readFrequencyPage(frequencies, request)) })
+      else post({ requestId, ...(await exportWordFrequencies(frequencies, request)) })
       return
     }
     case 'recap-conversations': {

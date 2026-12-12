@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "pnpm --filter @stemmatic/core build && tsc -b && vite build",
+    "prepare:corpora": "node scripts/prepare-reference-corpora.mjs",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",
     "test": "pnpm build && node --test test/*.test.mjs"
@@ -13,6 +14,7 @@
   "dependencies": {
     "@stemmatic/core": "workspace:*",
     "@streamparser/json": "^0.0.26",
+    "csv-stringify": "^6.9.0",
     "fflate": "^0.8.3",
     "preact": "^10.29.8",
     "uplot": "^1.6.32"

@@ -211,6 +211,9 @@ importers:
       '@streamparser/json':
         specifier: ^0.0.26
         version: 0.0.26
+      csv-stringify:
+        specifier: ^6.9.0
+        version: 6.9.0
       fflate:
         specifier: ^0.8.3
         version: 0.8.3
@@ -245,12 +248,12 @@ importers:
       '@5cover/moremaps':
         specifier: ^1.1.0
         version: 1.1.0
-      '@stemmatic/core':
-        specifier: workspace:*
-        version: link:../core
       '@commander-js/extra-typings':
         specifier: ^14.0.0
         version: 14.0.0(commander@14.0.3)
+      '@stemmatic/core':
+        specifier: workspace:*
+        version: link:../core
       commander:
         specifier: ^14.0.2
         version: 14.0.3
@@ -973,6 +976,9 @@ packages:
   css-what@6.2.2:
     resolution: {integrity: sha512-u/O3vwbptzhMs3L1fQE82ZSLHQQfto5gyZzwteVIEyeaY5Fc7R4dapF/BvRoSYFeqfBk4m0V1Vafq5Pjv25wvA==}
     engines: {node: '>= 6'}
+
+  csv-stringify@6.9.0:
+    resolution: {integrity: sha512-6b3e29CILFfSQ2nDRuZMRROzQOpPuJ+s8zPB5H7eK5ncXBbFOyVuRLU5Sx/zAUmVri3Ly49GyC8NEme4SVSAbA==}
 
   damerau-levenshtein@1.0.8:
     resolution: {integrity: sha512-sdQSFB7+llfUcQHUQO3+B8ERRj0Oa4w9POWMI/puGtuf7gFywGmkaLCElnudfTiKZV+NvHqL0ifzdrI8Ro7ESA==}
@@ -2855,6 +2861,8 @@ snapshots:
       source-map-js: 1.2.2
 
   css-what@6.2.2: {}
+
+  csv-stringify@6.9.0: {}
 
   damerau-levenshtein@1.0.8: {}
 

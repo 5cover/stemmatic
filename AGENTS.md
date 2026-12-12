@@ -9,6 +9,7 @@ This is a TypeScript workspace for reading and investigating ChatGPT exports.
 - `packages/core/src/` owns normalization, analytics, timing, evidence, and recap semantics.
 - `packages/cli/src/` owns command-line import and output.
 - `apps/dashboard/src/` owns browser-local exploration and worker orchestration.
+- `apps/dashboard/scripts/prepare-reference-corpora.mjs` generates the public word-frequency tables in `apps/dashboard/public/corpora/` and their dashboard manifest from upstream frequency lists. These versioned reference assets are intentionally committed; do not edit the generated tables by hand.
 - `packages/core/src/recap-schema.ts` owns recap context format and strategy values, their derived types, the Zod schema, and its generated JSON Schema YAML.
 - `packages/core/src/recap-prompt.ts` owns recap prompt module content, descriptions, and module types.
 - Core and CLI tests live in their package's `test/` directories. Dashboard browser regressions live in `apps/dashboard/test/`.
@@ -23,6 +24,7 @@ Keep personal exports and generated output outside source and version control.
 - `pnpm lint` - run strict ESLint checks across all workspace code, tests, and tooling, including dashboard CSS and HTML.
 - `pnpm lint:fix` - apply automatic ESLint fixes across the workspace.
 - `pnpm test:lint` - verify lint rule enforcement and ignored paths.
+- `pnpm --filter @stemmatic/dashboard prepare:corpora` - regenerate the bundled reference frequency tables and manifest. This is a development-time network operation, not part of building or running the dashboard.
 - `pnpm --filter @stemmatic/dashboard test` - run dashboard interaction and accessibility regressions using Playwright-managed Chromium. Set `BROWSER_PATH` to override the browser executable; install Playwright's Chromium separately when needed. The test command does not download a browser.
 - `node packages/cli/dist/cli.js` - run the built CLI.
 
@@ -54,6 +56,7 @@ Use TypeScript with strict compiler settings. Follow the existing style in the r
 - Keep independent message requests independent. Cancel stale view queries on scope changes or navigation; share a typed worker protocol and surface worker failures with a recovery path.
 - Validate every project-name write through the same rules. Preserve valid stored names when recovering malformed entries, and surface storage failures.
 - Bound table and plot rendering for large exports. Run expensive optional analysis only on demand, and give aggregate views a clear path to their underlying evidence.
+- Keep target word counts independent of the selected reference, and keep CSV exports independent of display search, sorting, and pagination. Report each corpus's denominator, coverage, and redistribution terms; do not present words missing from truncated lists as proven absent.
 - Dashboard regression fixtures must be synthetic. Cover reset and clearing semantics, independent loads, data-changing measure switches, zoom, naming, recap artifact lifetime, and narrow layouts. Do not validate only labels or mirror implementation internals.
 
 Do not hand-format around lint rules; run ESLint and keep changes minimal.

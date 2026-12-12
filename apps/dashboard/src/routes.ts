@@ -1,6 +1,6 @@
 import type { TemporalMessageFilter } from '@stemmatic/core'
 export type Route =
-  | { page: 'overview' | 'rhythm' | 'recap' | 'conversations' | 'about' | 'not-found' }
+  | { page: 'overview' | 'rhythm' | 'recap' | 'conversations' | 'word-frequency' | 'about' | 'not-found' }
   | { page: 'projects'; id?: string }
   | { page: 'conversation' | 'session'; id: string }
   | { page: 'time'; filter: TemporalMessageFilter }
@@ -25,7 +25,7 @@ export function readRoute(): Route {
     if (page === 'sessions' && section) return { page: 'session', id: section }
     if (page === 'projects') return { page: 'projects', id: section === '~unassigned' ? '' : section }
     if (page === 'patterns' || page === 'rhythm') return { page: 'rhythm' }
-    if (page === 'about' || page === 'recap') return { page }
+    if (page === 'about' || page === 'recap' || page === 'word-frequency') return { page }
     return { page: 'not-found' }
   } catch {
     return { page: 'not-found' }
@@ -40,6 +40,7 @@ export function routeTitle(route: Route): string {
     rhythm: 'Time and rhythm',
     recap: 'Recap',
     conversations: 'Conversations',
+    'word-frequency': 'Word frequency',
     about: 'About',
     projects: 'Projects',
     conversation: 'Conversation evidence',

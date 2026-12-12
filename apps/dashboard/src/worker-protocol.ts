@@ -9,7 +9,9 @@ import type {
   TemporalMessageEvidence,
   TemporalMessageFilter,
   TemporalMessageSlice,
+  TemporalMessageRole,
   TurnPage,
+  WordComparison,
 } from '@stemmatic/core'
 import type { AnalysisScope, Period } from './analysis-scope.js'
 export type ImportSource = { kind: 'folder'; files: File[] } | { kind: 'zip'; archive: File }
@@ -47,6 +49,22 @@ export type RecapEvidenceSettings = AnalysisScope & {
 }
 export type RecapConversation = { id: string; title: string; projectId: string; lastMessageDay: string }
 type Scoped = { scope: AnalysisScope }
+export type WordFrequencySelection = Scoped & { population: TemporalMessageRole; language?: string; corpusId?: string }
+export type WordFrequencySort =
+  'word' | 'targetCount' | 'targetPpm' | 'referenceCount' | 'referencePpm' | 'overrepresented' | 'underrepresented'
+export type WordFrequencyPageRequest = WordFrequencySelection & {
+  type: 'word-frequency-page'
+  query: string
+  minimum: number
+  includeUnlisted: boolean
+  sort: WordFrequencySort
+  offset: number
+}
+export type WordFrequencyExportRequest = WordFrequencySelection & {
+  type: 'word-frequency-export'
+  format: 'csv' | 'metadata'
+}
+export const wordFrequencyPageSize = 50
 export type RequestInput =
   | ({ type: 'import'; source: ImportSource } & Scoped)
   | ({ type: 'statistics' } & Scoped)
@@ -70,6 +88,8 @@ export type RequestInput =
   | { type: 'temporal-content'; cacheKey: string; ids: string[] }
   | ({ type: 'recap-conversations' } & Scoped)
   | { type: 'recap'; settings: RecapEvidenceSettings }
+  | WordFrequencyPageRequest
+  | WordFrequencyExportRequest
 export type WorkerRequest = RequestInput & { requestId: number }
 export type Results = {
   import: { type: 'import'; dataset: Dataset } & StatisticsResult
@@ -82,6 +102,16 @@ export type Results = {
   'temporal-content': { type: 'temporal-content'; contents: MessageContent[] }
   'recap-conversations': { type: 'recap-conversations'; conversations: RecapConversation[] }
   recap: { type: 'recap'; context: Blob; contextFormat: RecapContextFormat }
+  'word-frequency-page': {
+    type: 'word-frequency-page'
+    rows: WordComparison[]
+    offset: number
+    total: number
+    targetWords: number
+    targetVocabulary: number
+    targetWordsListed?: number
+  }
+  'word-frequency-export': { type: 'word-frequency-export'; filename: string; file: Blob }
 }
 export type Progress = { type: 'progress'; requestId: number; detail: string }
 export type WorkerResponse =

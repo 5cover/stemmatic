@@ -471,6 +471,20 @@ figcaption {
   gap: 16px;
   margin-block: 14px;
 }
+.frequency-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.word-frequency-view .filters > label {
+  min-width: 0;
+  max-width: 100%;
+}
+.word-frequency-table th[scope='row'] {
+  background: none;
+  max-width: 24rem;
+  overflow-wrap: anywhere;
+}
 .project-label {
   font-weight: 650;
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { before, after, beforeEach, afterEach, test } from 'node:test'
 import { spawn } from 'node:child_process'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright-core'
@@ -441,11 +441,127 @@ test('worker startup failures are announced and a fresh import recovers', { time
 })
 
 test(
+  'word frequencies honor scope, language choices, baseline coverage, and independent downloads',
+  { timeout: 30000 },
+  async () => {
+    const records = syntheticExport(2)
+    records[0].mapping['chat-0-user'].message.content.parts = ['THE the **research** qzxqstemmatic']
+    records[0].mapping['chat-0-assistant'].message.content.parts = ['The answer']
+    const assetRequests = []
+    context.on('request', request => {
+      if (new URL(request.url()).pathname.includes('/corpora/')) assetRequests.push(request.url())
+    })
+    const download = async name => {
+      const [file] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name, exact: true }).click(),
+      ])
+      return { name: file.suggestedFilename(), content: await readFile(await file.path(), 'utf8') }
+    }
+
+    await importData(records)
+    await applyPeriod('2026-01-01', '2026-01-02')
+    const scope = page.getByRole('form', { name: 'Analysis scope' })
+    await scope.getByRole('combobox', { name: 'Project', exact: true }).selectOption('id:project-research')
+    await scope.getByRole('button', { name: 'Apply scope' }).click()
+    await page.waitForFunction(() => document.querySelector('.applied-scope')?.textContent.includes('project-research'))
+    await navigate('Word frequency')
+    const row = word => page.getByRole('rowheader', { name: word, exact: true })
+    await row('qzxqstemmatic').waitFor()
+    assert.equal(await row('carefully').count(), 0)
+    const raw = await download('Download raw CSV')
+    assert.equal(
+      raw.content,
+      'word,count,frequency_per_million\r\nthe,2,500000\r\nresearch,1,250000\r\nqzxqstemmatic,1,250000\r\n'
+    )
+    assert.deepEqual(assetRequests, [])
+
+    const language = page.getByRole('combobox', { name: 'Target language', exact: true })
+    const reference = page.getByRole('combobox', { name: 'Reference corpus', exact: true })
+    await language.selectOption({ label: 'English' })
+    assert.equal(await reference.locator('option', { hasText: 'German news' }).count(), 0)
+    await reference.selectOption({ label: 'English Wikipedia' })
+    const table = page.getByRole('table', { name: 'Word frequency comparison' })
+    await table.getByRole('rowheader', { name: 'the', exact: true }).waitFor()
+    await page.getByText('75% of target words are listed in this reference.', { exact: false }).waitFor()
+    assert.equal(await row('qzxqstemmatic').count(), 0)
+    const the = table.getByRole('row').filter({ has: row('the') })
+    const wikiCount = await the.getByRole('cell').nth(2).innerText()
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.getByText(/^51-100 of /).waitFor()
+    await page.getByRole('button', { name: 'Previous', exact: true }).click()
+    await table.getByRole('rowheader', { name: 'the', exact: true }).waitFor()
+
+    await reference.selectOption({ label: 'English subtitles' })
+    await the.getByRole('cell').nth(2).waitFor()
+    assert.notEqual(await the.getByRole('cell').nth(2).innerText(), wikiCount)
+    assert.deepEqual(
+      assetRequests.map(url => new URL(url).pathname.split('/').at(-1)),
+      ['leipzig-en-wikipedia-2012-v1.json', 'frequencywords-en-subtitles-2018-v1.json']
+    )
+
+    await page.getByLabel('Include words not listed in the reference').check()
+    const search = page.getByLabel('Search words', { exact: true })
+    await search.fill('QZXQSTEMMATIC')
+    const targetOnly = table.getByRole('row').filter({ has: row('qzxqstemmatic') })
+    await targetOnly.waitFor()
+    assert.deepEqual(await targetOnly.getByRole('cell').allInnerTexts(), ['1', '250,000', '0', '0', 'Infinite'])
+    await page.getByLabel('Minimum count in either population').fill('2')
+    await page.getByText('No matching words in this scope.').waitFor()
+
+    const comparison = await download('Download comparison CSV')
+    assert.match(comparison.content, /^word,target_count,target_ppm,reference_count,reference_ppm,ratio\r\n/)
+    assert.match(comparison.content, /\r\nqzxqstemmatic,1,250000,0,0,Infinity\r\n/)
+    const referenceOnly = comparison.content.match(/\r\n(you,[^\r\n]*)/)?.[1]
+    assert.match(referenceOnly ?? '', /^you,0,0,28787591,39700\.\d+,0$/)
+    const metadata = JSON.parse((await download('Download comparison metadata')).content)
+    assert.equal(metadata.csv, comparison.name)
+    assert.equal(metadata.target.language, 'en')
+    assert.equal(metadata.target.scope.projectId, 'project-research')
+    assert.equal(metadata.target.totalWords, 4)
+    assert.equal(metadata.reference.language, 'en')
+    assert.equal(metadata.reference.totalWords, 725119374)
+
+    await search.fill('')
+    await page.getByLabel('Minimum count in either population').fill('1')
+    await page.getByRole('combobox', { name: 'Sort by' }).selectOption({ label: 'Most underrepresented' })
+    await page.waitForFunction(() => document.querySelector('.word-frequency-table tbody td')?.textContent === '0')
+    await page.getByRole('combobox', { name: 'Population', exact: true }).selectOption({ label: 'Assistant responses' })
+    assert.equal(
+      (await download('Download raw CSV')).content,
+      'word,count,frequency_per_million\r\nthe,1,500000\r\nanswer,1,500000\r\n'
+    )
+    await language.selectOption({ label: 'German' })
+    assert.equal(await reference.inputValue(), '')
+    assert.deepEqual(await reference.locator('option').allTextContents(), ['None', 'German news'])
+
+    await language.selectOption({ label: 'Mixed or unspecified' })
+    await reference.selectOption({ label: 'English Wikipedia' })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await table.getByRole('rowheader', { name: 'the', exact: true }).waitFor()
+    const width = await page.evaluate(() => document.documentElement.scrollWidth)
+    assert.ok(width <= 390, `Expected the comparison table to scroll within the page (page width ${width}px).`)
+    assert.deepEqual(
+      (await new AxeBuilder({ page }).analyze()).violations.map(issue => issue.id),
+      []
+    )
+  }
+)
+
+test(
   'rendered pages expose accessible names, states, landmarks, and readable contrast',
   { timeout: 30000 },
   async () => {
     await importData()
-    for (const name of ['Overview', 'Time and rhythm', 'Projects', 'Conversations', 'Recap', 'About']) {
+    for (const name of [
+      'Overview',
+      'Time and rhythm',
+      'Projects',
+      'Conversations',
+      'Word frequency',
+      'Recap',
+      'About',
+    ]) {
       await navigate(name)
       const results = await new AxeBuilder({ page }).analyze()
       assert.deepEqual(
