@@ -41,7 +41,7 @@ export function RecapView({
     'interaction',
     'temporal',
     'writing',
-    'themes',
+    'topics',
     'behavior',
     'friction',
     'prompting',

@@ -3,9 +3,9 @@ import { strict as assert } from 'node:assert'
 import { createRecapPrompt, recapPromptModuleDefinitions, recapPromptModules } from '../dist/index.js'
 
 test('selected modules follow fixed order and do not duplicate the evidence core', () => {
-  const prompt = createRecapPrompt('yaml', ['room', 'themes'])
+  const prompt = createRecapPrompt('yaml', ['room', 'topics'])
   assert.ok(prompt.includes('parentId'))
-  assert.ok(prompt.indexOf('## Recurring themes') < prompt.indexOf('## Room portrait'))
+  assert.ok(prompt.indexOf('## Recurring topics') < prompt.indexOf('## Room portrait'))
   assert.ok(prompt.split('preWindowContext').length - 1 >= 2)
   assert.ok(prompt.includes('If an empty-room image is attached'))
   assert.ok(prompt.includes('otherwise create a room from scratch'))
