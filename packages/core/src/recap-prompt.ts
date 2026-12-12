@@ -492,16 +492,7 @@ Conclude with an integrated interpretation of the place ChatGPT occupies within 
 
 The resulting section should explain not merely what the user does with ChatGPT, but how ChatGPT intervenes in what the user does.
 
-Avoid generic user archetypes, unsupported psychological characterizations, artificial numerical scores, exhaustive classification inventories and descriptive tables without interpretative value. The taxonomy should remain visible in the analytical vocabulary without overwhelming the narrative.
-
-### Methodological references
-
-Adapted from:
-
-- [OpenAI: How people are using ChatGPT](https://openai.com/index/how-people-are-using-chatgpt/)
-- [OpenAI Signals: Data Dictionary, particularly Sections 5 and 9](https://cdn.openai.com/signals/data-dictionary.pdf)
-
-Retain OpenAI's foundational classification grammar while adapting its application from population-level statistical analysis to individual-level, conversation-grounded interpretation`,
+Avoid generic user archetypes, unsupported psychological characterizations, artificial numerical scores, exhaustive classification inventories and descriptive tables without interpretative value. The taxonomy should remain visible in the analytical vocabulary without overwhelming the narrative.`,
     ],
   },
   friction: {
