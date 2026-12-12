@@ -1,5 +1,6 @@
 import type { Chat, Message } from './types.js'
 import { collectTiming, type TimingStatistics } from './timing.js'
+import type { WordDistribution } from './word-frequency.js'
 
 export type TextMetrics = {
   characters: number
@@ -60,6 +61,8 @@ export type TemporalCell = {
 }
 
 export type TemporalMessageRole = 'user' | 'assistant'
+
+export type ConversationWordFrequencies = Record<TemporalMessageRole, WordDistribution> & { segmenterLocale: string }
 
 export type TemporalMessageFilter = {
   role: TemporalMessageRole
@@ -398,6 +401,26 @@ export function getMessageContents(
   return collectEvents(chats, context)
     .filter(event => wanted.has(event.id))
     .map(event => ({ id: event.id, body: event.body }))
+}
+
+export function collectWordFrequencies(
+  chats: Iterable<Chat>,
+  options: AnalyticsOptions = {}
+): ConversationWordFrequencies {
+  const context = createContext(options)
+  const populations = {
+    user: { total: 0, counts: new Map<string, number>() },
+    assistant: { total: 0, counts: new Map<string, number>() },
+  }
+  for (const chat of chats) {
+    for (const message of walkMessages(chat.messages)) {
+      if (message.role !== 'user' && message.role !== 'assistant') continue
+      if (!includeMessage(message, context)) continue
+      const distribution = populations[message.role]
+      distribution.total += wordCount(message.body, context.segmenter, distribution.counts)
+    }
+  }
+  return { ...populations, segmenterLocale: context.segmenter.resolvedOptions().locale }
 }
 
 export function collectRepeatedPhrases(chats: Iterable<Chat>, options: AnalyticsOptions = {}): RepeatedPhraseAnalysis {
@@ -944,9 +967,16 @@ function messageTextMetrics(message: Message, segmenter: Intl.Segmenter): TextMe
   textMetricCache.set(message, metrics)
   return metrics
 }
-function wordCount(body: string, segmenter: Intl.Segmenter): number {
+function wordCount(body: string, segmenter: Intl.Segmenter, counts?: Map<string, number>): number {
   let words = 0
-  for (const segment of segmenter.segment(body)) if (segment.isWordLike) words++
+  for (const segment of segmenter.segment(body)) {
+    if (!segment.isWordLike) continue
+    words++
+    if (counts) {
+      const word = segment.segment.toLowerCase()
+      counts.set(word, (counts.get(word) ?? 0) + 1)
+    }
+  }
   return words
 }
 function preview(body: string): string {

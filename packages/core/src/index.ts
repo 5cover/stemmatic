@@ -6,6 +6,7 @@ export {
   collectConversationDetail,
   collectRepeatedPhrases,
   collectTemporalMessageSlice,
+  collectWordFrequencies,
   findConversationTurns,
   getMessageContents,
   type AnalyticsDay,
@@ -15,6 +16,7 @@ export {
   type AnalyticsSummary,
   type ConversationAnalytics,
   type ConversationDetail,
+  type ConversationWordFrequencies,
   type DayConversation,
   type MessageContent,
   type RepeatedPhrase,
@@ -31,6 +33,12 @@ export {
   type TurnOutline,
   type TurnPage,
 } from './analytics.js'
+export {
+  compareWordFrequencies,
+  wordsPerMillion,
+  type WordComparison,
+  type WordDistribution,
+} from './word-frequency.js'
 export {
   buildPromptDistribution,
   dailyMetricValue,
