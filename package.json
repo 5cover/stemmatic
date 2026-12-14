@@ -1,7 +1,7 @@
 {
   "name": "stemmatic-workspace",
   "private": true,
-  "packageManager": "pnpm@12.18.0",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "build": "pnpm --filter @stemmatic/core build && pnpm --filter stemmatic build",
     "build:dashboard": "pnpm --filter @stemmatic/dashboard build",
