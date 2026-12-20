@@ -373,9 +373,10 @@ ${recapContextSchemaYaml.trimEnd()}
     ],
   },
   topics: {
-    description: 'List recurring subjects and projects. Omit when topics are not the focus.',
+    description: 'Identify recurring subjects and what conversations in a project have in common.',
     prompt: [
       '## Recurring topics\nList recurring subjects and projects, supported by concrete examples. Explain meaningful changes rather than producing only frequency rankings.',
+      'Use projectId to group conversations and projectName as a label, not as proof of intent. For a broadly named project, compare conversations within it: what recurring question, activity, or purpose explains why they might belong together? Cite examples and note exceptions. If no pattern is clear in the selected evidence, say so.',
     ],
   },
   behavior: {
@@ -509,9 +510,10 @@ Avoid generic user archetypes, unsupported psychological characterizations, arti
     ],
   },
   recommendations: {
-    description: 'Suggest evidence-based workflow alternatives and their tradeoffs. Omit for a descriptive recap.',
+    description: 'Suggest workflow improvements or better project groupings when the evidence supports them.',
     prompt: [
       '## Workflow opportunities\nSuggest practical alternative approaches or improvements only where the evidence supports a likely benefit. Explain tradeoffs; do not prescribe a universal ideal usage pattern.',
+      'If a recurring activity is hard to find because it is scattered across projects, mixed into a broad project, or left unassigned, propose a category only if it would help. Give it a name, explain what belongs there, and cite conversations that would fit. Weigh the benefit against keeping the current grouping.',
     ],
   },
   room: {
