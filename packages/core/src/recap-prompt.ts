@@ -32,6 +32,10 @@ import { definition as roomEn } from './prompt/room/en.js'
 import { definition as roomFr } from './prompt/room/fr.js'
 import { definition as analysisEn } from './prompt/analysis/en.js'
 import { definition as analysisFr } from './prompt/analysis/fr.js'
+import { definition as analysisJsonlEn } from './prompt/analysis/jsonl/en.js'
+import { definition as analysisJsonlFr } from './prompt/analysis/jsonl/fr.js'
+import { definition as investigationJsonlEn } from './prompt/investigation/jsonl/en.js'
+import { definition as investigationJsonlFr } from './prompt/investigation/jsonl/fr.js'
 import { definition as santaEn } from './prompt/santa/en.js'
 import { definition as santaFr } from './prompt/santa/fr.js'
 
@@ -105,11 +109,16 @@ export function createRecapPrompt(
   const introduction = language === 'fr' ? introductionFr : introductionEn
   const promptSections = recapPromptModules
     .filter(module => module === 'context' || modules.includes(module))
-    .flatMap(module =>
-      module === 'context' && contextFormat === 'jsonl.gz'
-        ? (language === 'fr' ? jsonlContextFr : jsonlContextEn).prompt
+    .flatMap(module => {
+      if (contextFormat !== 'jsonl.gz') return definitions[module].prompt
+      const jsonlDefinitions =
+        language === 'fr'
+          ? { context: jsonlContextFr, analysis: analysisJsonlFr, investigation: investigationJsonlFr }
+          : { context: jsonlContextEn, analysis: analysisJsonlEn, investigation: investigationJsonlEn }
+      return Object.hasOwn(jsonlDefinitions, module)
+        ? jsonlDefinitions[module as keyof typeof jsonlDefinitions].prompt
         : definitions[module].prompt
-    )
+    })
   const closing =
     language === 'en' || language === 'fr'
       ? []

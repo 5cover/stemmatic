@@ -32,7 +32,9 @@ test('Santa composes with all selected modules without suppressing their instruc
     const prompt = createRecapPrompt(format, [...recapPromptModules, 'santa'])
     assert.ok(prompt.includes('## Context format'))
     assert.ok(prompt.includes('## Analysis procedure'))
-    assert.ok(prompt.includes('## Use tools to investigate the data'))
+    assert.ok(
+      prompt.includes(format === 'jsonl.gz' ? '# Analyze the recap context' : '## Use tools to investigate the data')
+    )
     assert.ok(prompt.includes('## Functional anatomy of ChatGPT usage'))
     assert.ok(prompt.includes('## Writing the recap'))
     assert.ok(prompt.includes('## Room portrait'))
@@ -55,6 +57,13 @@ test('context format schema is always present and cannot be deselected', () => {
   assert.ok(prompt.includes('## Analysis procedure'))
   assert.ok(prompt.includes('every partition'))
   assert.match(createRecapPrompt('yaml-anchors', []), /YAML with anchors file/)
+})
+
+test('JSONL prompts use JSONL investigation instructions throughout', () => {
+  const prompt = createRecapPrompt('jsonl.gz', ['analysis', 'investigation'])
+  assert.match(prompt, /Decompress it to a temporary \.jsonl file/)
+  assert.match(prompt, /Investigate the JSONL evidence/)
+  assert.doesNotMatch(prompt, /Parsing YAML|query the YAML|YAML may contain anchors/)
 })
 
 test('prompt module keys and dashboard descriptions come from one complete definition', () => {
