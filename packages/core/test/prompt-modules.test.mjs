@@ -18,7 +18,28 @@ test('the default prompt composes the established recap modules', () => {
   assert.ok(prompt.includes('## Analysis procedure'))
   assert.ok(prompt.includes('## Final objective'))
   assert.ok(prompt.includes('TOON'))
+  assert.ok(!prompt.includes('## Santa response only'))
   assert.throws(() => createRecapPrompt('yaml', ['unknown']), RangeError)
+})
+
+test('Santa composes with all selected modules without suppressing their instructions', () => {
+  for (const format of ['yaml', 'yaml-anchors', 'toon']) {
+    const prompt = createRecapPrompt(format, [...recapPromptModules, 'santa'])
+    assert.ok(prompt.includes('## Context format'))
+    assert.ok(prompt.includes('## Analysis procedure'))
+    assert.ok(prompt.includes('## Use tools to investigate the data'))
+    assert.ok(prompt.includes('## Functional anatomy of ChatGPT usage'))
+    assert.ok(prompt.includes('## Writing the recap'))
+    assert.ok(prompt.includes('## Room portrait'))
+    assert.equal(prompt.split('## Santa response only').length - 1, 1)
+    assert.ok(prompt.indexOf('## Santa response only') > prompt.indexOf('## Keep conclusions grounded'))
+    assert.match(prompt, /only final output must be Santa's spoken words/)
+    assert.match(prompt, /End with one gentle, specific, open-ended question/)
+  }
+  const minimal = createRecapPrompt('yaml', ['santa'])
+  assert.ok(minimal.includes('## Analysis procedure'))
+  assert.ok(minimal.includes('## Context format'))
+  assert.ok(minimal.includes('## Santa response only'))
 })
 
 test('context format schema is always present and cannot be deselected', () => {

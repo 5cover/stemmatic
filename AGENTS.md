@@ -12,6 +12,7 @@ This is a TypeScript workspace for reading and investigating ChatGPT exports.
 - `apps/dashboard/scripts/prepare-reference-corpora.mjs` generates the public word-frequency tables in `apps/dashboard/public/corpora/` and their dashboard manifest from upstream frequency lists. These versioned reference assets are intentionally committed; do not edit the generated tables by hand.
 - `packages/core/src/recap-schema.ts` owns recap context format and strategy values, their derived types, the Zod schema, and its generated JSON Schema YAML.
 - `packages/core/src/recap-prompt.ts` owns recap prompt module content, descriptions, and module types.
+- The optional Santa recap module requests a warm, speech-only reaction informed by evidence analysis. Module composition remains literal: all selected modules are included without precedence or suppression, and default recap modules are unchanged.
 - Core and CLI tests live in their package's `test/` directories. Dashboard browser regressions live in `apps/dashboard/test/`.
 - `apps/dashboard/ROADMAP.md` records the dashboard's design rationale and completion evidence.
 - `dist/` is generated output and must not be edited manually.

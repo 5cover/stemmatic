@@ -151,9 +151,11 @@ test(
     assert.equal(
       await timestamp.innerText(),
       await page.evaluate(() =>
-        new Intl.DateTimeFormat(undefined, { timeZone: 'Europe/Paris', dateStyle: 'medium', timeStyle: 'short' }).format(
-          new Date('2026-03-11T12:00:00.000Z')
-        )
+        new Intl.DateTimeFormat(undefined, {
+          timeZone: 'Europe/Paris',
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }).format(new Date('2026-03-11T12:00:00.000Z'))
       )
     )
     assert.match(await page.locator('.message-evidence').last().locator('.message-meta').innerText(), /synthetic-model/)
@@ -234,6 +236,16 @@ test('module changes retain evidence and copy feedback tracks prompt changes', {
   await page.getByRole('checkbox', { name: 'Room portrait', exact: true }).check()
   assert.equal(await download.getAttribute('href'), href)
   assert.match(await page.locator('.recap-prompt').innerText(), /Room portrait/)
+  const santa = page.getByRole('checkbox', { name: 'Santa', exact: true })
+  await santa.check()
+  const santaPrompt = await page.locator('.recap-prompt').innerText()
+  assert.match(santaPrompt, /## Santa response only/)
+  assert.match(santaPrompt, /## Analysis procedure/)
+  assert.match(santaPrompt, /## Room portrait/)
+  assert.equal(await download.getAttribute('href'), href)
+  await santa.uncheck()
+  assert.match(await page.locator('.recap-prompt').innerText(), /## Room portrait/)
+  assert.doesNotMatch(await page.locator('.recap-prompt').innerText(), /## Santa response only/)
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.getByRole('button', { name: 'Copy prompt', exact: true }).click()
   await page.locator('.recap-prompt-card .action-status').getByText('Copied', { exact: true }).waitFor()
@@ -248,7 +260,10 @@ test('module changes retain evidence and copy feedback tracks prompt changes', {
   await page.getByRole('button', { name: 'Generate evidence' }).click()
   await download.waitFor()
   assert.match(await download.getAttribute('download'), /\.yaml$/)
-  assert.match(await page.evaluate(async value => await (await fetch(value)).text(), await download.getAttribute('href')), /&a\d+/)
+  assert.match(
+    await page.evaluate(async value => await (await fetch(value)).text(), await download.getAttribute('href')),
+    /&a\d+/
+  )
   await page.getByRole('checkbox', { name: 'Use a different evidence scope' }).check()
   await page.locator('.recap-settings').getByLabel('From', { exact: true }).fill('2026-02-01')
   await download.waitFor({ state: 'detached' })
