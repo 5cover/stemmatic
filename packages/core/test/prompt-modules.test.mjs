@@ -14,7 +14,7 @@ test('selected modules follow fixed order and do not duplicate the evidence core
 test('the default prompt composes the established recap modules', () => {
   const prompt = createRecapPrompt('toon')
   assert.ok(prompt.startsWith('# ChatGPT Usage Recap'))
-  assert.ok(prompt.includes('## Goals and non-goals'))
+  assert.ok(prompt.includes('## Goals'))
   assert.ok(prompt.includes('## Analysis procedure'))
   assert.ok(prompt.includes('## Final objective'))
   assert.ok(prompt.includes('TOON'))

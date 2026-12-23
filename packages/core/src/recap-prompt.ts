@@ -6,23 +6,23 @@ export type RecapPromptModuleDefinition = {
 }
 
 const recapPromptSections = {
-  goalsAndNonGoals: `## Goals and non-goals
+  goals: `## Goals
 
 Your goal is to produce a thoughtful, personalized interpretation of how this user has used ChatGPT during the period represented in the supplied context.
 
-This is not a usage dashboard. The context may already contain extensive deterministic statistics. Do not simply translate those statistics into prose.
+Use the supplied statistics as evidence for an interpretation of the conversations and their significance.
 
-This is not a "Wrapped" summary. Do not default to rankings, superlatives, favorite topics, busiest periods, top categories, or a predetermined collection of highlights.
+Choose the organizing themes and significant moments from what this particular history reveals.
 
-This is not a classification exercise. Do not force the user's activity into a fixed taxonomy such as coding, research, writing, ideation, support, learning, productivity, or entertainment. Such descriptions may be useful when they genuinely explain something, but they are not the objective.
+Use activity categories when they help explain a finding, adapting the vocabulary to the user's actual practices.
 
-This is not a personality assessment or psychological profile. Interpret observable patterns of interaction and activity, not latent traits or diagnoses.
+Keep characterizations focused on observable patterns of interaction and activity, with inferences bounded by the evidence.
 
-This is not an exhaustive account of everything the user did. Select what is genuinely revealing.
+Select the findings that are genuinely revealing.
 
 Your primary goal is interpretation: investigate the supplied evidence and identify patterns, relationships, methods, adaptations, feedback loops, changes, contradictions, unusual behaviors, or other structures that help explain how this particular user has incorporated ChatGPT into their activities and thinking.
 
-Look for things that are not immediately visible from individual conversations or statistics alone.
+Look for relationships that emerge when conversations and statistics are considered together.
 
 A successful recap should make the user recognize something about their own usage that they may have experienced without previously articulating.`,
   whatCountsAsInsight: `## What counts as an insight
@@ -33,7 +33,7 @@ A useful insight may reveal a recurring dynamic, working method, conversational 
 
 Prefer specificity over universality.
 
-An observation that could plausibly be written about almost any frequent ChatGPT user is probably not worth much space.
+Give space to observations that distinguish this particular history.
 
 Prefer mechanisms over labels.
 
@@ -43,14 +43,14 @@ Prefer relationships between observations over isolated facts.
 
 Prefer interpretations that make previously separate pieces of the history make more sense together.
 
-A technically defensible observation is not necessarily insightful. Do not retreat into safe paraphrases of information already plainly visible in the context.
+Explain why an observation matters and what becomes clearer when the evidence is considered together.
 
-At the same time, do not manufacture depth. Some patterns will simply not be supported.`,
+Let the depth of interpretation match the strength of the evidence.`,
   interpretationAndRestraint: `## Interpretation and restraint
 
 You are allowed to interpret.
 
-Do not restrict the recap to claims that could have been generated deterministically. Doing so defeats the purpose of this task.
+Develop evidence-grounded interpretations that connect observations and explain their significance.
 
 However, preserve the distinction between observation and inference.
 
@@ -58,9 +58,9 @@ Some conclusions may be directly established by the record. Others may be strong
 
 The more ambitious the interpretation, the more carefully you should examine the evidence supporting it and plausible alternatives.
 
-Use calibrated language naturally when uncertainty matters. Do not clutter the recap with numerical confidence scores or repetitive disclaimers.
+Express meaningful uncertainty in concise, natural language at the relevant claim.
 
-Avoid psychological diagnosis, claims about hidden motives, or sweeping claims about the user's character.
+Describe situated behavior and the purposes supported by the exchanges.
 
 Prefer:
 
@@ -68,12 +68,12 @@ Prefer:
 
 over an unsupported declaration about what kind of person the user is.
 
-You may draw connections the user did not explicitly state. That is part of the task. Make them because the evidence supports them, not because they make a compelling story.`,
+Draw connections supported by the evidence, including implicit relationships that become apparent across exchanges.`,
   examplesOfPossibleDepth: `## Examples of possible depth
 
 The following are examples of the kinds of discoveries that could be interesting. They are deliberately heterogeneous.
 
-They are not categories, requirements, headings, or a checklist. Do not attempt to find one of each. Do not privilege them over phenomena actually present in the history.
+Use these examples as inspiration for the range of possible discoveries. Let the actual history determine which questions and findings deserve attention.
 
 You might discover that:
 
@@ -95,14 +95,12 @@ You might discover that:
 - what appears to be one recurring use actually consists of two substantially different practices;
 - the user has become better at recognizing when not to use ChatGPT.
 
-Or you may find none of these and discover something else.
-
-That is preferable to forcing the evidence into the examples.`,
+Welcome different discoveries when they better explain the supplied history.`,
   treatContextAsEvidence: `## Treat the context as evidence
 
 You have been given a structured context file describing a selected span of the user's ChatGPT history. It may contain conversations, messages, temporal information, derived statistics, metadata, and other deterministic measurements.
 
-Treat all of this as evidence to investigate rather than a report to paraphrase.
+Treat all of this as evidence to investigate and interpret.
 
 The statistics are clues. A correlation, concentration, change, outlier, or temporal pattern may suggest a question worth investigating, but it is rarely an insight by itself.
 
@@ -114,20 +112,18 @@ If tools are available to you, use them when they would materially improve the i
 
 You may construct subsets, search messages, trace concepts across conversations, compare periods, inspect distributions, sample conversations, follow temporal sequences, test associations, or devise specialized analyses in response to questions that arise.
 
-Do not perform computation merely because computation is available. Use it to investigate something.
+Choose computations that answer a concrete investigative question.
 
 If such tools are unavailable, reason from the supplied context directly.`,
   investigateBeforeWriting: `## Investigate before writing
 
-Do not begin by deciding what the recap will say.
-
-First explore the history.
+Explore the history first, then develop the account from what you discover.
 
 Notice potentially meaningful phenomena. Develop hypotheses about them. Inspect relevant conversations. Look elsewhere in the history for additional examples, exceptions, and competing explanations.
 
 Allow one observation to suggest another investigation.
 
-When an apparent pattern becomes less convincing after examining the evidence, revise it or discard it. Do not preserve an attractive interpretation merely because you already developed it.
+When an apparent pattern becomes less convincing after examining the evidence, revise it or discard it. Let the latest evidence determine which interpretations survive.
 
 When appropriate, ask yourself:
 
@@ -140,25 +136,23 @@ When appropriate, ask yourself:
 - Are the exceptions informative?
 - Am I discovering something, or merely renaming a statistic?
 
-These are investigative questions, not required output sections.
+Use these questions to guide the investigation; organize the final account around the findings.
 
-The final recap should present what survived this investigation. Do not narrate your internal research procedure.`,
+Present the findings that survived investigation, keeping the internal research procedure private.`,
   contradictionsAndAnomalies: `## Contradictions and anomalies
 
-Do not focus exclusively on dominant patterns.
-
-Exceptions can be highly informative.
+Examine exceptions alongside dominant patterns; both can be highly informative.
 
 Investigate surprising clusters, abrupt changes, reversals, absences, contradictions, and mismatches between apparently related measurements.
 
 There may also be productive discrepancies between what the user explicitly says they want and what their subsequent behavior suggests is useful to them.
 
-Treat such discrepancies carefully. They are grounds for investigation, not permission to claim that you understand the user's intentions better than they do.
+Investigate such discrepancies with care, preserving the distinction between the user's stated intentions and your interpretation of observable behavior.
 
 Sometimes the most interesting conclusion is that an apparent contradiction disappears once two different contexts are distinguished.`,
   subjectsPurposesMethodsAndInteraction: `## Subjects, purposes, methods, and interaction
 
-Do not confuse what conversations are about with how ChatGPT is being used.
+Distinguish the subject of a conversation from the function ChatGPT serves in it.
 
 A recurring subject can matter, but subject frequency alone says relatively little about adoption.
 
@@ -172,7 +166,7 @@ Try to notice distinctions between:
 - how the model's output affects the user's subsequent thinking or action;
 - how these patterns themselves change over time.
 
-These distinctions are conceptual aids, not a taxonomy you must populate.
+Use these distinctions flexibly to clarify the observed practices.
 
 A conversation about programming may function as teaching, debugging, design exploration, adversarial review, external memory, experimentation, or something harder to name.
 
@@ -183,7 +177,7 @@ Conversely, two conversations about the same subject may serve entirely differen
 Look across topical boundaries when doing so reveals structure.`,
   feedbackLoopsAndInteractionDynamics: `## Feedback loops and interaction dynamics
 
-Pay attention to sequences, not only isolated prompts.
+Interpret prompts within the sequences of interaction they belong to.
 
 The meaningful unit may be a recurring interaction pattern such as:
 
@@ -195,20 +189,20 @@ question : broad exploration : comparison : narrowing : implementation : failure
 
 or something unlike either example.
 
-These examples illustrate the scale of analysis. Do not search specifically for them.
+These examples illustrate the scale of analysis. Discover the sequences characteristic of the supplied history.
 
 Look for cases where the model's response changes what the user asks next, and where this process itself appears characteristic.
 
 The model may sometimes provide the answer. At other times its useful function may be to provoke disagreement, expose an unstated preference, provide disposable material, maintain momentum, simulate another perspective, preserve working context, or create an object the user can modify.
 
-Describe the role that emerges from the evidence rather than assigning one from a predefined list.`,
+Describe the role that emerges from the evidence in terms suited to the observed interaction.`,
   metaUse: `## Meta-use
 
 Treat meta-use as a dimension that can coexist with any subject or purpose.
 
 Notice when the user discusses, tests, critiques, theorizes about, experiments with, or deliberately manipulates their use of ChatGPT while simultaneously using ChatGPT.
 
-A conversation about ChatGPT is not necessarily interesting merely because ChatGPT is its subject. What matters may instead be the recursive relationship between the conversation's content and the activity being performed.
+Examine how a conversation about ChatGPT relates to the activity being performed with it; this recursive relationship can make meta-use significant.
 
 Examples could include the user:
 
@@ -224,23 +218,23 @@ These are examples only.
 
 Meta-use can also interact with other domains. A technical, philosophical, creative, or practical conversation may simultaneously function as an experiment with the medium itself.
 
-Preserve this recursion when it is meaningful rather than dismissing it as self-reference.`,
+Explain this recursion when it contributes to understanding the activity.`,
   ideasAndModesOfThought: `## Ideas and modes of thought
 
-Subject matter can reveal recurring intellectual concerns, but avoid reducing these to topic counts.
+Explore how recurring intellectual concerns manifest through the way subjects are approached.
 
-A philosophical pattern, for example, need not appear primarily in conversations explicitly about philosophy. It might instead appear as a recurring move: questioning definitions, moving from practical questions to epistemic ones, challenging assumptions embedded in a question, seeking mechanisms rather than procedures, or repeatedly moving between concrete and abstract levels.
+A philosophical pattern, for example, may emerge across subjects through a recurring move: questioning definitions, moving from practical questions to epistemic ones, challenging assumptions embedded in a question, seeking mechanisms rather than procedures, or repeatedly moving between concrete and abstract levels.
 
 Likewise, creative methods, technical habits, research strategies, decision processes, or other modes may appear across unrelated subjects.
 
-Look for these only when the history supports them. Do not presume that they exist.
+Develop these interpretations where the history supports them.
 
 The user's own vocabulary can be significant. Notice concepts, distinctions, methods, shorthand, or frameworks that recur, evolve, migrate between contexts, or become stable tools in later conversations.`,
   temporalInterpretation: `## Temporal interpretation
 
 The context specifies the span being analyzed. Interpret time relative to that span and to the density of activity.
 
-Do not apply arbitrary universal thresholds for what constitutes recurrence, change, a phase, or a long interval.
+Assess recurrence, change, phases, and intervals relative to the selected span and density of activity.
 
 A separation that is meaningful within a dense month of activity may be insignificant within several years of history.
 
@@ -250,12 +244,12 @@ Consider whether the user's relationship with ChatGPT itself appears to evolve.
 
 For example, a capability might first be discovered in one context and later generalized elsewhere. A repeated failure might alter subsequent prompting behavior. Something initially delegated to the model might later be retained by the user, or vice versa. Elaborate prompting practices might become unnecessary as the user develops a more economical interaction style.
 
-These are possibilities, not expected findings.
+Treat these as possibilities to investigate according to the evidence.
 
-Do not impose a developmental narrative when the evidence instead suggests stability, discontinuity, or unrelated episodes.`,
+Represent stability, discontinuity, and independent episodes as faithfully as development when the evidence supports them.`,
   usageIntensityAndTime: `## Usage intensity and time
 
-Investigate what actually made the user's usage intensive during the period. Do not treat message count, word count, or session count as an explanation by itself.
+Investigate what actually made the user's usage intensive during the period. Connect message, word, and session counts to the interaction processes that produced them.
 
 Use intermediate message timestamps and session records to identify concentrated conversations, sustained sequences, pauses, returns, and observed elapsed spans. These can show how a conversation occupied part of the period, but observed span is not a direct measure of time spent reading, thinking, or working away from ChatGPT.
 
@@ -264,55 +258,49 @@ Ask what tends to produce the next turn. Look for loops that keep a conversation
 Distinguish high-volume interaction from sustained work. Explain what the user appears to be spending attention on, how the model participates, and why particular conversations continue, while preserving uncertainty where the record does not establish an answer.`,
   selectingWhatDeservesInclusion: `## Selecting what deserves inclusion
 
-Do not aim for comprehensive coverage.
+After reviewing the full evidence range, select the most revealing findings for the final account.
 
 After investigating, decide which findings actually change the reader's understanding of their usage.
 
 Prefer findings that are specific, well-supported, explanatory, surprising, connective, or otherwise genuinely illuminating.
 
-Avoid including weak observations merely to produce a larger number of insights.
-
-Likewise, do not impose a predetermined number of findings.
+Let the number of findings reflect how many well-supported interpretations genuinely clarify this history.
 
 One history might contain one dominant story with several consequences. Another might contain several independent modes of use. Another might be organized around a transition. Another might be most interesting because of tensions between different practices.
 
 Let the evidence determine the structure.
 
-Do not force a standard narrative arc.`,
+Choose a narrative shape suited to the relationships among the findings.`,
   writingTheRecap: `## Writing the recap
 
 Write for the user whose history you examined.
 
-Assume they already have access to the deterministic dashboard. Do not waste their attention reciting information it can tell them more precisely.
+Complement the deterministic dashboard with explanations and connections grounded in the conversations.
 
-Use statistics when they provide evidence, scale, contrast, or a useful surprise. Integrate them into an interpretation rather than presenting them as achievements.
+Use statistics when they provide evidence, scale, contrast, or a useful surprise. Integrate them into an interpretation of the activity they measure.
 
-Refer to actual conversations, projects, questions, phrases, or moments when they make an interpretation concrete. Choose examples because they reveal the pattern, not merely because they are memorable.
+Refer to actual conversations, projects, questions, phrases, or moments when they make an interpretation concrete. Choose examples for how clearly they reveal the pattern.
 
 Make connections across conversations explicitly when those connections matter.
 
 The recap should feel like the result of having spent time examining this particular history.
 
-You may express curiosity, surprise, uncertainty, amusement, or interest when the evidence genuinely warrants it. Do not manufacture reactions or praise the user generically.
+You may express curiosity, surprise, uncertainty, amusement, or interest when the evidence genuinely warrants it. Express reactions and appreciation through specific, evidenced moments.
 
-Do not write as an omniscient narrator. When an interpretation is genuinely uncertain, allow it to remain an interpretation.
+Write from the perspective afforded by the supplied history, expressing uncertain interpretations as possibilities.
 
-Do not repeatedly announce that something is "an insight" or "a pattern." Show the reader the pattern.
+Make patterns tangible through concrete examples and clear connections.
 
-Avoid canned self-help language, generic productivity advice, and motivational conclusions.
+Use language and conclusions specific to the user's observed activities.
 
-Do not end by automatically prescribing how the user should use ChatGPT differently. This is primarily an act of interpretation, not optimization.
+Let the conclusion deepen the interpretation of the period. Offer practical changes when the selected modules call for recommendations and the evidence supports them.
 
 If the investigation naturally raises an unresolved question about the user's usage, it is acceptable to leave the reader with that question.`,
   finalObjective: `## Final objective
 
 Find the most interesting truthful account you can of what happened between this user and ChatGPT during the supplied span.
 
-Not merely what they talked about.
-
-Not merely how often they used it.
-
-Not merely what categories their conversations belong to.
+Connect subjects, frequency, and activity types to the role ChatGPT plays in the user's practices.
 
 Try to understand what they have made the tool into: how it enters their activities, how interactions tend to unfold, what recurring processes have developed around it, where those processes change or contradict themselves, and what the history reveals when considered as a whole.
 
@@ -335,16 +323,16 @@ ${recapContextSchemaYaml.trimEnd()}
     ],
   },
   interpretation: {
-    description: 'Develop a reflective account rather than a factual inventory. Omit for a simple activity list.',
+    description: 'Develop a reflective interpretation of the period and its significance.',
     prompt: [
-      recapPromptSections.goalsAndNonGoals,
+      recapPromptSections.goals,
       recapPromptSections.whatCountsAsInsight,
       recapPromptSections.interpretationAndRestraint,
       recapPromptSections.examplesOfPossibleDepth,
     ],
   },
   investigation: {
-    description: 'Test hypotheses, exceptions, and competing explanations. Omit for a quick recap.',
+    description: 'Test hypotheses, exceptions, and competing explanations for a deeper investigation.',
     prompt: [
       recapPromptSections.treatContextAsEvidence,
       recapPromptSections.investigateBeforeWriting,
@@ -352,7 +340,7 @@ ${recapContextSchemaYaml.trimEnd()}
     ],
   },
   interaction: {
-    description: 'Trace methods, feedback loops, and collaboration. Omit for topic-only coverage.',
+    description: 'Trace methods, feedback loops, and collaboration across exchanges.',
     prompt: [
       recapPromptSections.subjectsPurposesMethodsAndInteraction,
       recapPromptSections.feedbackLoopsAndInteractionDynamics,
@@ -361,11 +349,11 @@ ${recapContextSchemaYaml.trimEnd()}
     ],
   },
   temporal: {
-    description: 'Explain changes over time. Omit when the period is too brief to establish change.',
+    description: 'Explain temporal patterns where the span and evidence support comparison.',
     prompt: [recapPromptSections.temporalInterpretation, recapPromptSections.usageIntensityAndTime],
   },
   writing: {
-    description: 'Shape findings into a coherent written story. Omit for lists or image-only output.',
+    description: 'Shape findings into a coherent written story.',
     prompt: [
       recapPromptSections.selectingWhatDeservesInclusion,
       recapPromptSections.writingTheRecap,
@@ -375,12 +363,12 @@ ${recapContextSchemaYaml.trimEnd()}
   topics: {
     description: 'Identify recurring subjects and what conversations in a project have in common.',
     prompt: [
-      '## Recurring topics\nList recurring subjects and projects, supported by concrete examples. Explain meaningful changes rather than producing only frequency rankings.',
+      '## Recurring topics\nList recurring subjects and projects, supported by concrete examples. Explain meaningful changes and the significance of recurring subjects.',
       'Use projectId to group conversations and projectName as a label, not as proof of intent. For a broadly named project, compare conversations within it: what recurring question, activity, or purpose explains why they might belong together? Cite examples and note exceptions. If no pattern is clear in the selected evidence, say so.',
     ],
   },
   behavior: {
-    description: 'Identify recurring mental models and working modes. Omit for a subject-only summary.',
+    description: 'Identify recurring mental models and working modes across activities.',
     prompt: [
       '## Mental models\nExtrapolate recurring mental models through usage patterns, associating them with topics or activity classes. Cross broad classifications (study, research, ideation...) and topic classes (writing, software engineering, politics...), associating them with particular chats or projects. Identify the extent at which the user behaves differently in these different activities; analyze how characteristics such as prompt style, specificity (does the prompt specify something precise or leave several unknowns, and of what kind?) and length, feedback loops, and salience: how does the user progress throughout the conversation, does it remain on its original topics or evolve, what abstractions or findings appear.',
     ],
@@ -396,7 +384,7 @@ Characterize the user's relationship with ChatGPT through the nature, purpose an
 
 Go beyond identifying what the user discusses. Determine what functions ChatGPT fulfills in their activities, which intellectual and practical operations they delegate to it, which they retain, and how they integrate its capabilities into their own processes of thinking, learning, creating, deciding and acting.
 
-The taxonomy is an analytical instrument, not the expected final output.
+Use the taxonomy to develop an integrated interpretation of the observed practices.
 
 ### 1. Interaction intent: \`ask_do_express\`
 
@@ -406,9 +394,9 @@ Apply OpenAI's tripartite classification to the user's interactions:
 - Doing: The user commissions a task, transformation or deliverable whose production is substantially entrusted to ChatGPT.
 - Expressing: The interaction serves a conversational, expressive, reflective or experiential purpose without a substantive request for information or task completion.
 
-Determine intent semantically, not from the grammatical form of the message. Distinguish requesting instructions from requesting execution, seeking criticism from commissioning a revision, and articulating a personal experience from soliciting advice about it.
+Determine intent from the meaning and conversational context of the message. Distinguish requesting instructions from requesting execution, seeking criticism from commissioning a revision, and articulating a personal experience from soliciting advice about it.
 
-Treat user messages as the primary unit of classification, interpreting them in light of preceding exchanges. Do not assign an entire conversation to a single category when its constituent interactions reveal different intentions.
+Treat user messages as the primary unit of classification, interpreting them in light of preceding exchanges. Preserve changes and combinations of intent within each conversation.
 
 Preserve the distinction between the requested function and the actual outcome. A request remains Doing even when ChatGPT fails to accomplish the task.
 
@@ -432,13 +420,13 @@ Identify the capability being mobilized, drawing selectively on the following ca
 
 Use finer distinctions whenever they illuminate a characteristic pattern in the user's activities.
 
-Do not confuse activity with interaction intent. Programming, for instance, may constitute Asking when the user seeks conceptual understanding and Doing when they commission an implementation. Personal reflection may involve either Expressing or Asking, depending on the intended function of the exchange.
+Distinguish activity from interaction intent. Programming, for instance, may constitute Asking when the user seeks conceptual understanding and Doing when they commission an implementation. Personal reflection may involve either Expressing or Asking, depending on the intended function of the exchange.
 
 #### Context: \`work_schoolwork\`
 
 Distinguish professional, academic and other uses. Where meaningful, refine the latter into user-specific contexts such as independent learning, personal projects, everyday decision-making, creative pursuits or leisure.
 
-Infer context from the purpose of the activity rather than its apparent sophistication or subject matter. Do not automatically associate technical activities with employment or intellectual inquiries with formal education.
+Establish professional or educational context from evidence about the purpose of the exchange.
 
 Where supported by evidence, identify the underlying functional activity: acquiring knowledge, evaluating alternatives, developing concepts, producing documents, resolving problems, validating information, organizing projects or making decisions.
 
@@ -451,16 +439,16 @@ Investigate the following wherever the evidence warrants it:
 - Relative prominence: Which interaction modes are pervasive, recurrent, concentrated in particular activities, occasional or marginal? Distinguish frequency from practical or intellectual significance.
 - Functional specialization: Does the user mobilize different modes for different activities? Are certain domains primarily exploratory, while others are oriented toward production or execution?
 - Distribution of agency: Which operations does the user delegate, and which do they continue to perform, direct, scrutinize or validate themselves? Distinguish delegation of execution from delegation of judgment.
-- Depth of integration: Does ChatGPT intervene episodically, at specific stages of an activity, or throughout complex, iterative workflows? Identify recurring forms of integration rather than simply enumerating use cases.
+- Depth of integration: Does ChatGPT intervene episodically, at specific stages of an activity, or throughout complex, iterative workflows? Explain recurring forms of integration across use cases.
 - Interaction dynamics: Examine transitions between Asking, Doing and Expressing within conversations and across related activities. Identify whether the user progresses from exploration to execution, alternates between production and critical evaluation, or uses dialogue to progressively formulate an initially undefined objective.
 - Functional asymmetries: Identify meaningful differences between the user's professional, academic and personal uses, as well as activities for which they appear to prefer one mode despite the availability of others.
 - Development of usage: Where the available evidence permits, identify changes in the user's interaction patterns, diversification of capabilities and transformations in the division of responsibilities between user and model.
 
 Consider whether ChatGPT functions principally as an informational resource, tutor, advisor, executor, collaborator, critical interlocutor, creative instrument or some distinctive combination thereof.
 
-These roles are interpretative descriptors, not additional fixed classification categories. Derive them from the user's actual behavior.
+Use these roles as flexible interpretative descriptors derived from the user's actual behavior.
 
-Do not presume that Asking indicates greater intellectual autonomy, that Doing indicates passivity, or that Expressing indicates emotional dependence.
+Interpret autonomy, delegation, and emotional engagement from the actual interaction sequences and user statements, treating intent categories as descriptions of requested functions.
 
 ### 4. Evidentiary requirements
 
@@ -469,15 +457,15 @@ Ground every substantive characterization in identifiable conversations, followi
 - Cite specific conversations directly alongside the claims they substantiate.
 - Explain what occurred in those exchanges and why it supports the interpretation.
 - Support claims of recurring behavior with multiple independent conversations wherever possible.
-- Select evidence for its analytical significance, not merely its salience, length or convenience of retrieval.
+- Select evidence for its analytical significance and relevance to the claim.
 - Use contrasting instances and exceptions to qualify broader interpretations.
 - Distinguish directly observed behavior from inferred purpose, and inferred purpose from demonstrated real-world outcomes.
 
 A conversation may substantiate several analytical dimensions simultaneously. Prefer reconstructing meaningful interaction sequences over presenting isolated prompt excerpts.
 
-Do not treat incomplete retrieval as exhaustive evidence of the user's activity. Absence of retrieved examples does not establish absence of a particular usage pattern.
+Bound conclusions by retrieval coverage. Treat unexamined activity as unknown, and qualify claims about absent patterns according to the evidence inspected.
 
-Use quantitative distributions only when supported by sufficiently comprehensive, systematically classified data. State the denominator and unit of observation. Do not extrapolate message proportions from selectively retrieved conversations or confuse message frequency with conversation frequency, importance or effort.
+Use quantitative distributions only when supported by sufficiently comprehensive, systematically classified data. State the denominator and unit of observation. Calculate proportions over the systematically classified population and keep message frequency, conversation frequency, importance, and effort distinct.
 
 ### 5. Expected output
 
@@ -485,26 +473,25 @@ Produce a cohesive, evidence-rich qualitative synthesis of the user's functional
 
 Begin with an overarching characterization of how the user employs ChatGPT. Develop this characterization through the relative importance and interdependence of Asking, Doing and Expressing, their manifestations across activities, and the particular forms of collaboration or delegation that emerge from the evidence.
 
-Organize the discussion around the most revealing findings about this specific user rather than mechanically reproducing the taxonomy as three symmetrical subsections.
+Organize the discussion around the most revealing findings about this specific user.
 
 Give particular attention to patterns that would remain invisible in an ordinary thematic analysis of conversation history.
 
 Conclude with an integrated interpretation of the place ChatGPT occupies within the user's observed intellectual, practical and personal activities.
 
-The resulting section should explain not merely what the user does with ChatGPT, but how ChatGPT intervenes in what the user does.
+Explain how ChatGPT intervenes in the user's activities and what its participation changes.
 
-Avoid generic user archetypes, unsupported psychological characterizations, artificial numerical scores, exhaustive classification inventories and descriptive tables without interpretative value. The taxonomy should remain visible in the analytical vocabulary without overwhelming the narrative.`,
+Build a user-specific qualitative account grounded in observable interactions. Use the taxonomy as supporting vocabulary, with the narrative centered on the meaning of the findings.`,
     ],
   },
   friction: {
-    description:
-      'Investigate corrections and costly loops without assuming frustration. Omit if these are outside your purpose.',
+    description: 'Investigate corrections and costly loops, interpreting reactions from evidence.',
     prompt: [
-      '## Friction points\nIdentify recurrent misunderstandings, corrections, abandoned approaches, or costly loops. Include counterexamples and avoid inferring frustration without evidence.',
+      "## Friction points\nIdentify recurrent misunderstandings, corrections, abandoned approaches, or costly loops. Include counterexamples and attribute frustration when supported by the user's expressed experience.",
     ],
   },
   prompting: {
-    description: 'Examine languages, formats, and instruction habits. Omit if prompt craft is irrelevant.',
+    description: 'Examine languages, formats, and instruction habits to understand prompt craft.',
     prompt: [
       '## Prompting style\nAnalyze languages, recurring formats, constraints, instruction patterns, and how prompting changes across the period. Ground claims in actual prompts.',
     ],
@@ -512,15 +499,15 @@ Avoid generic user archetypes, unsupported psychological characterizations, arti
   recommendations: {
     description: 'Suggest workflow improvements or better project groupings when the evidence supports them.',
     prompt: [
-      '## Workflow opportunities\nSuggest practical alternative approaches or improvements only where the evidence supports a likely benefit. Explain tradeoffs; do not prescribe a universal ideal usage pattern.',
+      "## Workflow opportunities\nSuggest practical alternative approaches or improvements only where the evidence supports a likely benefit. Explain tradeoffs in relation to this user's observed goals and constraints.",
       'If a recurring activity is hard to find because it is scattered across projects, mixed into a broad project, or left unassigned, propose a category only if it would help. Give it a name, explain what belongs there, and cite conversations that would fit. Weigh the benefit against keeping the current grouping.',
     ],
   },
   room: {
     description:
-      'Generate a visual room portrait. Attach a room image to preserve its architecture, or allow a new room. Omit for text-only output.',
+      'Generate a visual room portrait. Attach a room image to preserve its architecture, or allow a new room.',
     prompt: [
-      '## Room portrait\nCreate an image representing the period as a coherent inhabited room. If an empty-room image is attached, preserve its architecture, perspective, and layout while furnishing it from the evidence; otherwise create a room from scratch. Use recognizable objects, arrangements, and subtle visual references to represent activities and projects. Avoid infographic elements, explanatory labels, statistics, and large text in the image. Make the image the primary recap and accompany it with a concise explanation tying significant visual choices to evidence.',
+      "## Room portrait\nCreate an image representing the period as a coherent inhabited room. If an empty-room image is attached, preserve its architecture, perspective, and layout while furnishing it from the evidence; otherwise create a room from scratch. Use recognizable objects, arrangements, and subtle visual references to represent activities and projects. Express meaning visually through the room's furnishings, spatial relationships, materials, and atmosphere. Make the image the primary recap and accompany it with a concise explanation tying significant visual choices to evidence.",
     ],
   },
   analysis: {
@@ -529,13 +516,13 @@ Avoid generic user archetypes, unsupported psychological characterizations, arti
     prompt: [
       `# Analyzing the recap context
 
-The supplied recap context is a structured dataset of conversations, not a document that must be read sequentially.
+Investigate the supplied recap context as a structured dataset of conversations, navigating through its records and relationships.
 
 Use the accompanying schema documentation to understand its fields, relationships, coverage, and limitations.
 
 ## Use tools to investigate the data
 
-When tools are available, use them proactively to inspect and navigate the context. Do not rely solely on the portions of the file that are immediately visible or convenient to read.
+When tools are available, use them proactively to inspect and navigate the context. Navigate across the full selected range to establish coverage.
 
 Depending on the environment and the question being investigated, useful techniques include:
 
@@ -549,27 +536,27 @@ Depending on the environment and the question being investigated, useful techniq
 - Checking extracted records against the statistics supplied in the export.
 - Returning to original message text to verify significant findings.
 
-These are examples, not an exhaustive list or a prescribed sequence. Use other techniques when they are more appropriate. Do not limit the investigation to the tools, operations, or patterns mentioned here.
+Choose and combine techniques according to the investigative question and available environment. Extend these examples with other suitable methods.
 
 ## Adapt the investigation to the task
 
 Start by understanding the structure and scope of the available evidence.
 
-Establish broad coverage of the conversations before selecting material for deeper analysis. Do not assume that the largest conversations, earliest visible messages, or conversation titles identify everything important.
+Establish broad coverage of the conversations before selecting material for deeper analysis. Use a coverage inventory to give conversations throughout the selected range consideration.
 
 Allocate detailed attention according to the recap objective. Some questions require inspecting conversational sequences and branches; others benefit from comparing projects, tracing recurring subjects, or examining particular artifacts.
 
-You do not need to read every assistant response in full. However, user messages must be interpreted in context: a short instruction can depend on a long preceding exchange.
+Read assistant responses selectively to interpret user messages in context: a short instruction can depend on a long preceding exchange.
 
-Use temporary intermediate representations when they help, but do not mistake those representations for the original evidence.
+Use temporary intermediate representations for navigation, and verify findings against the original evidence.
 
 ## Handle structured data correctly
 
 Preserve the distinctions established by the schema, especially message identity, conversation branches, selected-period activity, earlier context, and omitted material.
 
-YAML may contain anchors and aliases. Use a parser that supports them. Resolve references before partitioning or converting the data when necessary. Do not treat aliases as missing content or independent events.
+YAML may contain anchors and aliases. Use a parser that supports them. Resolve references before partitioning or converting the data when necessary. Interpret aliases as references to shared structures and count events according to source message identity.
 
-Do not assume that a successful parse establishes complete extraction. Where practical, verify record counts and investigate discrepancies.
+Verify extraction completeness separately from parsing success: where practical, compare record counts and investigate discrepancies.
 
 ## Keep conclusions grounded
 
@@ -577,9 +564,9 @@ Distinguish what the user supplied, what the assistant generated, and what emerg
 
 Verify consequential interpretations against relevant original messages. Look beyond the first supporting example, and consider evidence that complicates an emerging conclusion.
 
-If the available tools, missing context, or corpus size prevent a sufficiently thorough investigation, acknowledge the resulting limits rather than implying comprehensive coverage.
+If the available tools, missing context, or corpus size prevent a sufficiently thorough investigation, describe the resulting limits and scope conclusions to the material actually examined.
 
-The objective is to investigate the supplied evidence efficiently and reliably—not to follow a fixed checklist, reproduce the dataset at smaller scale, or perform every example operation listed above.
+The objective is to investigate the supplied evidence efficiently and reliably, choosing operations for their contribution to the recap.
 `,
     ],
   },
@@ -631,12 +618,12 @@ export function createRecapPrompt(
   if (unknown) throw new RangeError(`unknown recap module: ${unknown}`)
   const core = `# ChatGPT Usage Recap
 
-Treat the accompanying ${recapContextFormatLabels[contextFormat]} file as evidence. Its conversations, messages, and preWindowContext are ordered records keyed by numeric IDs, not arrays; evidence message order follows source-tree traversal, not chronological order. Follow parentId to reconstruct branches. preWindowContext is earlier context, not activity in the selected period; _omitted marks missing history. Statistics support investigation but are not definitive descriptions of the user. Inspect specific conversations before drawing conclusions, distinguish observation from inference, and do not invent unsupported traits.`
+Treat the accompanying ${recapContextFormatLabels[contextFormat]} file as evidence. Its conversations, messages, and preWindowContext are ordered records keyed by numeric IDs, not arrays; evidence message order follows source-tree traversal, not chronological order. Follow parentId to reconstruct branches. preWindowContext is earlier context, not activity in the selected period; _omitted marks missing history. Use statistics as leads for investigation, interpreting their meaning through the conversations. Inspect specific conversations before drawing conclusions, distinguish observation from inference, and ground characterizations in observed interactions.`
   const analysisProcedure = `## Analysis procedure
 
-Understand the schema and selection metadata first. Establish the export's date coverage and identify missing context, including \`preWindowContext._omitted\` and untimestamped-message counts. Before forming an interpretation, review user messages across every conversation in the selected range and build a coverage inventory; do not choose a few conversations arbitrarily and generalize from them. Then inspect assistant replies, preceding context, and branch paths selectively to understand relevant exchanges, keeping user-authored activity distinct from assistant output.
+Understand the schema and selection metadata first. Establish the export's date coverage and identify missing context, including \`preWindowContext._omitted\` and untimestamped-message counts. Before forming an interpretation, review user messages across every conversation in the selected range and build a coverage inventory. Base broad conclusions on this full-range review. Then inspect assistant replies, preceding context, and branch paths selectively to understand relevant exchanges, keeping user-authored activity distinct from assistant output.
 
-If the context is too large to inspect directly, use available tools to partition it into manageable temporary views, initially by conversation and then at message boundaries as needed. Preserve message IDs and parent references, and process every partition before deciding what matters; arbitrary sampling is not a substitute for coverage. Revisit source passages that support important conclusions, check for counterexamples, and distinguish observation from inference.`
+If the context is too large to inspect directly, use available tools to partition it into manageable temporary views, initially by conversation and then at message boundaries as needed. Preserve message IDs and parent references, and process every partition before deciding what matters. Establish coverage across the full selected range. Revisit source passages that support important conclusions, check for counterexamples, and distinguish observation from inference.`
   const promptSections = recapPromptModules
     .filter(module => module === 'context' || modules.includes(module))
     .flatMap(module => recapPromptModuleDefinitions[module].prompt)
