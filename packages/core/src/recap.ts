@@ -267,6 +267,7 @@ export function serializeRecapToon(document: RecapDocument): string {
 export {
   createRecapPrompt,
   recapPromptModules,
+  recapPromptLanguages,
   recapPromptModuleDefinitions,
   type RecapPromptModule,
   type RecapPromptModuleDefinition,

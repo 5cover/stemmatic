@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks'
 import {
   createRecapPrompt,
   recapPromptModules,
+  recapPromptLanguages,
   recapPromptModuleDefinitions,
   type RecapContextFormat,
   type RecapContextStrategy,
@@ -34,6 +35,7 @@ export function RecapView({
   const [strategy, setStrategy] = useState<RecapContextStrategy>('rolling-window')
   const [messages, setMessages] = useState(20)
   const [format, setFormat] = useState<RecapContextFormat>('yaml')
+  const [language, setLanguage] = useState('en')
   const [modules, setModules] = useState<RecapPromptModule[]>([
     'context',
     'interpretation',
@@ -73,7 +75,7 @@ export function RecapView({
       }
     }
   }, [evidenceKey])
-  const prompt = useMemo(() => createRecapPrompt(format, modules), [format, modules])
+  const prompt = useMemo(() => createRecapPrompt(format, modules, language), [format, modules, language])
   const id = useId()
   const generate = () => {
     if (
@@ -256,8 +258,12 @@ export function RecapView({
       </form>
       <div class="recap-artifact" aria-live="polite">
         {artifact && (
-          <a class="ui-button" href={artifact.url} download={`recap-context.${artifact.format === 'yaml-anchors' ? 'yaml' : artifact.format}`}>
-            Download recap-context.{artifact.format === 'yaml-anchors' ? 'yaml' : artifact.format} ({formatByteSize(artifact.size)})
+          <a
+            class="ui-button"
+            href={artifact.url}
+            download={`recap-context.${artifact.format === 'yaml-anchors' ? 'yaml' : artifact.format}`}>
+            Download recap-context.{artifact.format === 'yaml-anchors' ? 'yaml' : artifact.format} (
+            {formatByteSize(artifact.size)})
           </a>
         )}
         {generating && <p role="status">Building the scoped evidence file...</p>}
@@ -266,12 +272,27 @@ export function RecapView({
       <div class="recap-composer">
         <fieldset class="recap-module-list">
           <legend>Prompt modules</legend>
+          <label>
+            Response language
+            <select value={language} onChange={event => setLanguage(event.currentTarget.value)}>
+              {recapPromptLanguages.map(option => (
+                <option key={option.code} value={option.code}>
+                  {option.name}
+                </option>
+              ))}
+            </select>
+          </label>
           <p>
             Evidence and processing instructions are always included. Choose modules for your purpose; not every
             combination needs to produce one unified output.
           </p>
           {recapPromptModules.map(module => {
-            const label = module === 'room' ? 'Room portrait' : module === 'context' ? 'Context format' : module[0]!.toUpperCase() + module.slice(1)
+            const label =
+              module === 'room'
+                ? 'Room portrait'
+                : module === 'context'
+                  ? 'Context format'
+                  : module[0]!.toUpperCase() + module.slice(1)
             return (
               <div class="recap-module" key={module}>
                 <input

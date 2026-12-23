@@ -1,6 +1,11 @@
 import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
-import { createRecapPrompt, recapPromptModuleDefinitions, recapPromptModules } from '../dist/index.js'
+import {
+  createRecapPrompt,
+  recapPromptLanguages,
+  recapPromptModuleDefinitions,
+  recapPromptModules,
+} from '../dist/index.js'
 
 test('selected modules follow fixed order and do not duplicate the evidence core', () => {
   const prompt = createRecapPrompt('yaml', ['room', 'topics'])
@@ -57,4 +62,22 @@ test('prompt module keys and dashboard descriptions come from one complete defin
   assert.equal(new Set(recapPromptModules).size, recapPromptModules.length)
   assert.ok(recapPromptModules.every(module => recapPromptModuleDefinitions[module].description.length > 0))
   assert.match(recapPromptModuleDefinitions.analysis.prompt.join('\n'), /## Use tools to investigate the data/)
+})
+
+test('French authors every selected module while other languages retain English with a final response instruction', () => {
+  const french = createRecapPrompt('yaml', recapPromptModules, 'fr')
+  assert.match(french, /^# Rétrospective d'utilisation de ChatGPT/)
+  assert.match(french, /## Format du contexte/)
+  assert.match(french, /## Réponse du père Noël/)
+  assert.match(french, /## Fonctions de ChatGPT/)
+  assert.doesNotMatch(french, /## Santa response only/)
+  assert.equal(french.split('## Format du contexte').length - 1, 1)
+
+  const english = createRecapPrompt('yaml', ['santa'])
+  const german = createRecapPrompt('yaml', ['santa'], 'de')
+  assert.ok(german.startsWith(english))
+  assert.match(german, /Respond in German \(Deutsch\)\.\n$/)
+  assert.equal(createRecapPrompt('yaml', ['santa'], 'en'), english)
+  assert.ok(recapPromptLanguages.some(language => language.code === 'de' && language.name === 'German'))
+  assert.throws(() => createRecapPrompt('yaml', ['santa'], 'invalid'), /unknown recap language/)
 })

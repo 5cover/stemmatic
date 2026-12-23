@@ -60,6 +60,7 @@ export {
   recapContextFormats,
   recapContextStrategies,
   recapPromptModules,
+  recapPromptLanguages,
   recapPromptModuleDefinitions,
   type RecapPromptModule,
   type RecapPromptModuleDefinition,
