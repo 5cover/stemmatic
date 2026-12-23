@@ -1,18 +1,18 @@
-import type { Chat } from "@stemmatic/core";
+import type { Chat } from '@stemmatic/core'
 
-export type { Chat, Message, Thought } from "@stemmatic/core";
+export type { Chat, Message, Thought } from '@stemmatic/core'
 
-export type ArtifactTree = Map<string, string | ArtifactTree>;
+export type ArtifactTree = Map<string, string | Uint8Array | ArtifactTree>
 
 export type Input = {
-  readonly parseFile: (filename: string) => AsyncGenerator<Chat>;
-  readonly parse: (exportDir: string) => AsyncGenerator<Chat>;
-};
+  readonly parseFile: (filename: string) => AsyncGenerator<Chat>
+  readonly parse: (exportDir: string) => AsyncGenerator<Chat>
+}
 
 export type OutputFormat = {
-  readonly render: (chats: AsyncIterable<Chat>) => Promise<ArtifactTree>;
-};
+  readonly render: (chats: AsyncIterable<Chat>) => Promise<ArtifactTree>
+}
 
 export type Exporter = {
-  readonly export: (artifacts: ArtifactTree) => Promise<void>;
-};
+  readonly export: (artifacts: ArtifactTree) => Promise<void>
+}

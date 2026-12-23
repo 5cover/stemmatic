@@ -25,6 +25,7 @@ export type RecapOptions = AnalyticsOptions & {
   }
   repeatedPhrases?: {
     minimumScorePercentile?: number
+    enabled?: boolean
   }
 }
 
@@ -67,7 +68,7 @@ export type RecapDocument = {
     requestedDateRange: { startDate: string; endDate: string }
     resolvedDateRange: { startDate: string; endDate: string }
     context: { strategy: RecapContextStrategy; maxMessages: number }
-    repeatedPhrases: { minimumScorePercentile: number }
+    repeatedPhrases: { minimumScorePercentile: number; enabled?: boolean }
   }
   analytics: AnalyticsStatistics & { repeatedPhrases: RepeatedPhraseAnalysis }
   metrics: RecapDerivedMetrics
@@ -81,7 +82,7 @@ const recapDocumentSchema = z.object({
     requestedDateRange: z.object({ startDate: z.string(), endDate: z.string() }),
     resolvedDateRange: z.object({ startDate: z.string(), endDate: z.string() }),
     context: z.object({ strategy: z.enum(recapContextStrategies), maxMessages: z.number().int().nonnegative() }),
-    repeatedPhrases: z.object({ minimumScorePercentile: z.number().min(0).max(100) }),
+    repeatedPhrases: z.object({ minimumScorePercentile: z.number().min(0).max(100), enabled: z.boolean().optional() }),
   }),
   analytics: z.custom<RecapDocument['analytics']>(
     value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -143,7 +144,7 @@ type FlatMessage = {
  * Builds a portable evidence document for a selected local-calendar range.
  * The analytics section deliberately receives only in-range messages.
  */
-export function buildRecap(chats: Iterable<Chat>, options: RecapOptions = {}): RecapDocument {
+export function buildRecap(chats: Iterable<Chat>, options: RecapOptions = {}, includeEvidence = true): RecapDocument {
   const timeZone = options.timeZone ?? 'UTC'
   validateTimeZone(timeZone)
   const requestedStart = options.startDate === undefined ? '' : validateDate(options.startDate, 'start')
@@ -196,10 +197,10 @@ export function buildRecap(chats: Iterable<Chat>, options: RecapOptions = {}): R
   }
   if (analytics.summary.messages === 0)
     throw new RangeError(`no timestamped messages fall between ${resolvedStart} and ${resolvedEnd} in ${timeZone}.`)
-  const repeatedPhrases = filterRepeatedPhrases(
-    collectRepeatedPhrases(source, analyticsOptions),
-    minimumScorePercentile
-  )
+  const repeatedPhrases =
+    options.repeatedPhrases?.enabled === false
+      ? { user: [], assistant: [] }
+      : filterRepeatedPhrases(collectRepeatedPhrases(source, analyticsOptions), minimumScorePercentile)
 
   const document = {
     schema: 'stemmatic/recap/v1',
@@ -208,13 +209,25 @@ export function buildRecap(chats: Iterable<Chat>, options: RecapOptions = {}): R
       requestedDateRange: { startDate: requestedStart, endDate: requestedEnd },
       resolvedDateRange: { startDate: resolvedStart, endDate: resolvedEnd },
       context: { strategy, maxMessages },
-      repeatedPhrases: { minimumScorePercentile },
+      repeatedPhrases: {
+        minimumScorePercentile,
+        ...(options.repeatedPhrases?.enabled === false ? { enabled: false } : {}),
+      },
     },
     analytics: { ...analytics, repeatedPhrases },
     metrics: deriveAnalyticsMetrics(analytics, { timeZone }),
-    conversations: source
-      .map(chat => evidenceFor(chat, resolvedStart, resolvedEnd, timeZone, strategy, maxMessages, options.projectNames))
-      .filter((conversation): conversation is RecapConversationEvidence => conversation !== undefined),
+    conversations: includeEvidence
+      ? [
+          ...recapEvidence(source, {
+            resolvedStart,
+            resolvedEnd,
+            timeZone,
+            strategy,
+            maxMessages,
+            projectNames: options.projectNames,
+          }),
+        ]
+      : [],
   } satisfies z.output<typeof recapDocumentSchema>
   return recapDocumentSchema.parse(document)
 }
@@ -262,6 +275,69 @@ function serializeRecapYamlValue(value: unknown, aliasDuplicateObjects: boolean)
 export function serializeRecapToon(document: RecapDocument): string {
   const toon = unquoteNumericToonKeys(encode(compactForTransport(document)))
   return toon.endsWith('\n') ? toon : `${toon}\n`
+}
+
+export function* recapJsonlRecords(
+  document: RecapDocument,
+  conversations: Iterable<RecapConversationEvidence> = document.conversations
+): Generator<string> {
+  yield JSON.stringify({ type: 'manifest', schema: 'stemmatic/recap-jsonl/v1', selection: document.selection })
+  yield JSON.stringify({ type: 'analytics', value: document.analytics })
+  yield JSON.stringify({ type: 'metrics', value: document.metrics })
+  for (const conversation of conversations) {
+    const { preWindowContext, messages, ...metadata } = conversation
+    yield JSON.stringify({ type: 'conversation', ...metadata })
+    for (const entry of preWindowContext) {
+      yield JSON.stringify(
+        'kind' in entry
+          ? { type: 'omission', conversationId: conversation.id, scope: 'context', ...entry }
+          : { type: 'message', conversationId: conversation.id, scope: 'context', ...entry }
+      )
+    }
+    for (const message of messages)
+      yield JSON.stringify({ type: 'message', conversationId: conversation.id, scope: 'selected', ...message })
+  }
+}
+
+export async function serializeRecapJsonlGzip(
+  document: RecapDocument,
+  conversations: Iterable<RecapConversationEvidence> = document.conversations
+): Promise<Uint8Array> {
+  const records = recapJsonlRecords(document, conversations)
+  const encoder = new TextEncoder()
+  const stream = new ReadableStream<BufferSource>({
+    pull(controller) {
+      const next = records.next()
+      if (next.done) controller.close()
+      else controller.enqueue(encoder.encode(`${next.value}\n`))
+    },
+  })
+  return new Uint8Array(await new Response(stream.pipeThrough(new CompressionStream('gzip'))).arrayBuffer())
+}
+
+export function* recapEvidence(
+  chats: Iterable<Chat>,
+  selection: {
+    resolvedStart: string
+    resolvedEnd: string
+    timeZone: string
+    strategy: RecapContextStrategy
+    maxMessages: number
+    projectNames?: Readonly<Record<string, string>>
+  }
+): Generator<RecapConversationEvidence> {
+  for (const chat of chats) {
+    const evidence = evidenceFor(
+      chat,
+      selection.resolvedStart,
+      selection.resolvedEnd,
+      selection.timeZone,
+      selection.strategy,
+      selection.maxMessages,
+      selection.projectNames
+    )
+    if (evidence) yield evidence
+  }
 }
 
 export {

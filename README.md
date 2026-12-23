@@ -48,13 +48,14 @@ node packages/cli/dist/cli.js recap exports/conversations.json \
   --start-date 2026-01-01 \
   --end-date 2026-03-31 \
   --context-strategy rolling-window \
-  --context-messages 20 \
-  --recap-style reflective
+  --context-messages 20
 ```
 
-`--context-strategy full` includes all preceding timestamped messages for each included conversation. `rolling-window` is the default and includes a per-conversation budget split between the start of the conversation and messages directly before the selected range. Prompt styles are `narrative`, `reflective`, and `playful`.
+`--context-strategy full` includes all preceding timestamped messages for each included conversation. `rolling-window` is the default and includes a per-conversation budget split between the start of the conversation and messages directly before the selected range. The generated prompt is editable and also available in the dashboard's prompt builder.
 
 YAML is the default context format. Use `--context-format toon` to write `recap-context.toon` instead, then compare separate runs with `wc -c out/recap-yaml/recap-context.yaml out/recap-toon/recap-context.toon`. TOON can reduce structural overhead for regular arrays, but it is not guaranteed to be smaller for every recap.
+
+Use `--context-format jsonl.gz` with `--export-format filesystem` to write `recap-context.jsonl.gz`. This format retains the selection, aggregate statistics, and message evidence as typed JSON Lines records, grouped by conversation. It skips the memory-intensive repeated-phrase analysis and marks that choice in the selection metadata. Its prompt asks the consuming model to decompress the file in its environment, map conversation sessions and topic progression, then verify cross-conversation conclusions against the original messages. The compressed artifact is intended for large recaps; the other formats remain available.
 
 Run `node packages/cli/dist/cli.js --help` for rendering subcommands and `node packages/cli/dist/cli.js formats` for supported input and artifact export formats.
 

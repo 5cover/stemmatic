@@ -28,7 +28,7 @@ test('the default prompt composes the established recap modules', () => {
 })
 
 test('Santa composes with all selected modules without suppressing their instructions', () => {
-  for (const format of ['yaml', 'yaml-anchors', 'toon']) {
+  for (const format of ['yaml', 'yaml-anchors', 'toon', 'jsonl.gz']) {
     const prompt = createRecapPrompt(format, [...recapPromptModules, 'santa'])
     assert.ok(prompt.includes('## Context format'))
     assert.ok(prompt.includes('## Analysis procedure'))

@@ -2,6 +2,7 @@ import { JSONParser } from '@streamparser/json'
 import { Unzip, UnzipInflate } from 'fflate'
 import {
   buildRecap,
+  recapEvidence,
   collectAnalytics,
   collectConversationDetail,
   collectRepeatedPhrases,
@@ -12,6 +13,7 @@ import {
   isEmptyV1Record,
   normalizeV1Chat,
   serializeRecapToon,
+  serializeRecapJsonlGzip,
   serializeRecapYaml,
   serializeRecapYamlWithAnchors,
   type Chat,
@@ -197,26 +199,46 @@ async function handle(request: WorkerRequest): Promise<void> {
         }
         chats = chats.filter(chat => !excluded.has(chat.id))
       }
-      const document = buildRecap(chats, {
-        ...options,
-        context: { strategy: contextStrategy, maxMessages: contextMessages },
-      })
+      const document = buildRecap(
+        chats,
+        {
+          ...options,
+          context: { strategy: contextStrategy, maxMessages: contextMessages },
+          repeatedPhrases: { enabled: contextFormat !== 'jsonl.gz' },
+        },
+        contextFormat !== 'jsonl.gz'
+      )
       document.selection.requestedDateRange = {
         startDate: request.settings.startDate ?? '',
         endDate: request.settings.endDate ?? '',
       }
       const content =
-        contextFormat === 'yaml'
-          ? serializeRecapYaml(document)
-          : contextFormat === 'yaml-anchors'
-            ? serializeRecapYamlWithAnchors(document)
-            : serializeRecapToon(document)
-      const contentType = contextFormat === 'toon' ? 'text/plain' : 'text/yaml'
+        contextFormat === 'jsonl.gz'
+          ? await serializeRecapJsonlGzip(
+              document,
+              recapEvidence(chats, {
+                resolvedStart: document.selection.resolvedDateRange.startDate,
+                resolvedEnd: document.selection.resolvedDateRange.endDate,
+                timeZone: document.selection.timezone,
+                strategy: document.selection.context.strategy,
+                maxMessages: document.selection.context.maxMessages,
+                projectNames: options.projectNames,
+              })
+            )
+          : contextFormat === 'yaml'
+            ? serializeRecapYaml(document)
+            : contextFormat === 'yaml-anchors'
+              ? serializeRecapYamlWithAnchors(document)
+              : serializeRecapToon(document)
+      const contentType =
+        contextFormat === 'jsonl.gz' ? 'application/gzip' : contextFormat === 'toon' ? 'text/plain' : 'text/yaml'
       post({
         type: request.type,
         requestId,
         contextFormat,
-        context: new Blob([content], { type: contentType }),
+        context: new Blob([typeof content === 'string' ? content : new Uint8Array(content).buffer], {
+          type: contentType,
+        }),
       })
       return
     }

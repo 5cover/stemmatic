@@ -237,6 +237,7 @@ export function RecapView({
             <option value="yaml">YAML</option>
             <option value="yaml-anchors">YAML with anchors</option>
             <option value="toon">TOON</option>
+            <option value="jsonl.gz">JSONL + gzip</option>
           </select>
         </label>
         <p class="full-row">

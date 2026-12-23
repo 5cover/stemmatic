@@ -1,11 +1,18 @@
 import type { RecapContextFormat } from '../../recap-schema.js'
 
-const labels = { yaml: 'YAML', 'yaml-anchors': 'YAML avec ancres', toon: 'TOON' } satisfies Record<
-  RecapContextFormat,
-  string
->
+const labels = {
+  yaml: 'YAML',
+  'yaml-anchors': 'YAML avec ancres',
+  toon: 'TOON',
+  'jsonl.gz': 'JSON Lines compressé avec gzip',
+} satisfies Record<RecapContextFormat, string>
 
 export function introduction(format: RecapContextFormat): string[] {
+  if (format === 'jsonl.gz')
+    return [
+      `# Rétrospective d'utilisation de ChatGPT\n\nUtilisez le fichier JSON Lines compressé avec gzip comme ensemble de preuves. Décompressez-le dans votre environnement d'exécution, puis inspectez les enregistrements à l'aide de programmes. Le manifeste définit la période, analytics et metrics fournissent des pistes statistiques, et les enregistrements de conversations et de messages constituent les preuves. Vérifiez les interprétations dans les messages, en distinguant observations et déductions.`,
+      `## Méthode d'analyse\n\nLisez le manifeste et établissez la couverture temporelle. Dressez l'inventaire des conversations. Pour chacune, examinez tous les messages de la personne dans la période et suffisamment de réponses du modèle pour cartographier les sessions, changements de sujet, digressions, retours, branches et progressions. Construisez une carte concise qui préserve les identifiants des messages et distingue objectifs de la personne, propositions du modèle, résultats établis et questions ouvertes. Signalez les lacunes du contexte antérieur. Recherchez les motifs entre conversations, puis revérifiez les messages d'origine et les contre-exemples pour les conclusions importantes. Contrôlez l'inventaire pour repérer les conversations ou sujets omis de la synthèse.`,
+    ]
   return [
     `# Rétrospective d'utilisation de ChatGPT
 

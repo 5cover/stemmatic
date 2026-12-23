@@ -4,6 +4,8 @@ import { introduction as introductionEn } from './prompt/core/en.js'
 import { introduction as introductionFr } from './prompt/core/fr.js'
 import { definition as contextEn } from './prompt/context/en.js'
 import { definition as contextFr } from './prompt/context/fr.js'
+import { definition as jsonlContextEn } from './prompt/context/jsonl/en.js'
+import { definition as jsonlContextFr } from './prompt/context/jsonl/fr.js'
 import { definition as interpretationEn } from './prompt/interpretation/en.js'
 import { definition as interpretationFr } from './prompt/interpretation/fr.js'
 import { definition as investigationEn } from './prompt/investigation/en.js'
@@ -103,7 +105,11 @@ export function createRecapPrompt(
   const introduction = language === 'fr' ? introductionFr : introductionEn
   const promptSections = recapPromptModules
     .filter(module => module === 'context' || modules.includes(module))
-    .flatMap(module => definitions[module].prompt)
+    .flatMap(module =>
+      module === 'context' && contextFormat === 'jsonl.gz'
+        ? (language === 'fr' ? jsonlContextFr : jsonlContextEn).prompt
+        : definitions[module].prompt
+    )
   const closing =
     language === 'en' || language === 'fr'
       ? []

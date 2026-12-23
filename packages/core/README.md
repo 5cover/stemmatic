@@ -94,6 +94,8 @@ Repeated phrases remain unchanged in the general analytics API. Recap documents 
 
 Use `serializeRecapToon(recap)` for the same compact evidence document in TOON. Pass `"toon"` to `createRecapPrompt` when the generated prompt should identify TOON as its evidence format.
 
+For gzip-compressed JSON Lines, build the statistics without materializing all conversation evidence, then provide a lazy evidence iterator to the serializer: `const recap = buildRecap(chats, options, false); const evidence = recapEvidence(chats, { resolvedStart: recap.selection.resolvedDateRange.startDate, resolvedEnd: recap.selection.resolvedDateRange.endDate, timeZone: recap.selection.timezone, strategy: recap.selection.context.strategy, maxMessages: recap.selection.context.maxMessages }); const gzip = await serializeRecapJsonlGzip(recap, evidence);`. The resulting records include the selection, analytics, metrics, and contiguous per-conversation message blocks. Pass `"jsonl.gz"` to `createRecapPrompt` for format-specific analysis instructions.
+
 ## License
 
 [MIT](LICENSE)

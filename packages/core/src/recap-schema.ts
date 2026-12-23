@@ -5,7 +5,7 @@ import * as z from 'zod'
 export const recapContextStrategies = ['full', 'rolling-window'] as const
 export type RecapContextStrategy = (typeof recapContextStrategies)[number]
 
-export const recapContextFormats = ['yaml', 'yaml-anchors', 'toon'] as const
+export const recapContextFormats = ['yaml', 'yaml-anchors', 'toon', 'jsonl.gz'] as const
 export type RecapContextFormat = (typeof recapContextFormats)[number]
 
 export const recapContextSchema = z.object({
@@ -22,7 +22,7 @@ export const recapContextSchema = z.object({
       .object({ strategy: z.enum(recapContextStrategies), maxMessages: z.number().int().nonnegative() })
       .describe('Policy for earlier context included before the selected range.'),
     repeatedPhrases: z
-      .object({ minimumScorePercentile: z.number().min(0).max(100) })
+      .object({ minimumScorePercentile: z.number().min(0).max(100), enabled: z.boolean().optional() })
       .describe('Minimum retained repeated-phrase score percentile.'),
   }),
   analytics: z
